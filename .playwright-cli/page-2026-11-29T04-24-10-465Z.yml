@@ -1,0 +1,258 @@
+- generic [ref=f3e3]:
+  - link "Đến nội dung chính" [ref=f3e4] [cursor=pointer]:
+    - /url: "#main-content"
+  - complementary [ref=f3e5]:
+    - img "Gánh Xiếc – Bênh vực tự kỉ" [ref=f3e8]
+    - navigation "Điều hướng chính" [ref=f3e9]:
+      - button "Lịch làm việc" [ref=f3e10] [cursor=pointer]
+      - button "Nhân sự" [ref=f3e13] [cursor=pointer]
+      - button "Hồ sơ" [ref=f3e19] [cursor=pointer]
+    - generic [ref=f3e22]:
+      - button "Trợ giúp" [ref=f3e23] [cursor=pointer]
+      - generic [ref=f3e27]:
+        - generic [ref=f3e28]:
+          - strong [ref=f3e29]: Thanh Trí
+          - generic [ref=f3e30]: tranthanhtrivn@gmail.com
+          - generic [ref=f3e31]: Nhân sự
+        - button "Đăng xuất" [ref=f3e32] [cursor=pointer]
+  - main [ref=f3e37]:
+    - generic [ref=f3e38]:
+      - heading "Thống kê giờ" [level=2] [ref=f3e40]
+      - generic [ref=f3e41]:
+        - paragraph [ref=f3e42]: Toàn bộ lịch sử đến hiện tại · chỉ tính giờ đã xác nhận hoàn thành.
+        - generic [ref=f3e43]:
+          - strong [ref=f3e44]: "Tư vấn: 0 giờ"
+          - strong [ref=f3e45]: "Trị liệu: 0 giờ"
+          - strong [ref=f3e46]: "Tổng: 0 giờ"
+        - generic [ref=f3e47]:
+          - text: Tuần bắt đầu
+          - textbox "Tuần bắt đầu" [ref=f3e48]:
+            - /placeholder: dd/mm/yyyy
+            - text: 23/11/2026
+        - paragraph [ref=f3e49]: 23/11/2026 – 29/11/2026
+        - table [ref=f3e50]:
+          - rowgroup [ref=f3e51]:
+            - row [ref=f3e52]:
+              - columnheader "Tư vấn" [ref=f3e53]
+              - columnheader "Trị liệu" [ref=f3e54]
+              - columnheader "Tổng" [ref=f3e55]
+          - rowgroup [ref=f3e56]:
+            - row [ref=f3e57]:
+              - cell "0 giờ" [ref=f3e58]
+              - cell "0 giờ" [ref=f3e59]
+              - cell "0 giờ" [ref=f3e60]
+    - generic [ref=f3e61]:
+      - heading "Cần xử lý · 1" [level=2] [ref=f3e63]
+      - button "29/11/2026 · 08:00 · An Nhiên" [ref=f3e64] [cursor=pointer]
+    - heading "Lịch làm việc" [level=1] [ref=f3e66]
+    - region "Lịch công việc" [ref=f3e67]:
+      - generic [ref=f3e68]:
+        - generic [ref=f3e69]:
+          - button "Hôm nay" [ref=f3e70] [cursor=pointer]
+          - button "Khoảng thời gian trước" [ref=f3e71] [cursor=pointer]
+          - button "Khoảng thời gian sau" [ref=f3e74] [cursor=pointer]
+          - button "Chọn ngày, 23 – 29 thg 11, 2026" [ref=f3e77] [cursor=pointer]:
+            - generic [ref=f3e78]: 23 – 29 thg 11, 2026
+        - generic [ref=f3e81]:
+          - group "Chế độ xem lịch" [ref=f3e82]:
+            - button "Ngày" [ref=f3e83] [cursor=pointer]
+            - button "Tuần" [pressed] [ref=f3e84] [cursor=pointer]
+            - button "Tháng" [ref=f3e85] [cursor=pointer]
+            - button "Danh sách" [ref=f3e86] [cursor=pointer]
+          - button "Thêm giờ làm" [ref=f3e87] [cursor=pointer]
+      - generic [ref=f3e89]:
+        - button "Lịch của tôi" [ref=f3e90] [cursor=pointer]
+        - combobox "Lọc nhân sự" [ref=f3e91]:
+          - option "Tất cả nhân sự" [selected]
+          - option "Mai Anh"
+          - option "Hoàng Linh"
+          - option "Thu Hà"
+          - option "Minh Khang"
+        - button "Bộ lọc" [ref=f3e92] [cursor=pointer]
+      - grid [ref=f3e99]:
+        - rowgroup [ref=f3e100]:
+          - row [ref=f3e105]:
+            - columnheader "23 tháng 11, 2026" [ref=f3e106]:
+              - generic "23 tháng 11, 2026" [ref=f3e108]:
+                - generic [ref=f3e109]:
+                  - generic [ref=f3e110]: Thứ 2
+                  - strong [ref=f3e111]: "23"
+            - columnheader "24 tháng 11, 2026" [ref=f3e112]:
+              - generic "24 tháng 11, 2026" [ref=f3e114]:
+                - generic [ref=f3e115]:
+                  - generic [ref=f3e116]: Thứ 3
+                  - strong [ref=f3e117]: "24"
+            - columnheader "25 tháng 11, 2026" [ref=f3e118]:
+              - generic "25 tháng 11, 2026" [ref=f3e120]:
+                - generic [ref=f3e121]:
+                  - generic [ref=f3e122]: Thứ 4
+                  - strong [ref=f3e123]: "25"
+            - columnheader "26 tháng 11, 2026" [ref=f3e124]:
+              - generic "26 tháng 11, 2026" [ref=f3e126]:
+                - generic [ref=f3e127]:
+                  - generic [ref=f3e128]: Thứ 5
+                  - strong [ref=f3e129]: "26"
+            - columnheader "27 tháng 11, 2026" [ref=f3e130]:
+              - generic "27 tháng 11, 2026" [ref=f3e132]:
+                - generic [ref=f3e133]:
+                  - generic [ref=f3e134]: Thứ 6
+                  - strong [ref=f3e135]: "27"
+            - columnheader "28 tháng 11, 2026" [ref=f3e136]:
+              - generic "28 tháng 11, 2026" [ref=f3e138]:
+                - generic [ref=f3e139]:
+                  - generic [ref=f3e140]: Thứ 7
+                  - strong [ref=f3e141]: "28"
+            - columnheader "29 tháng 11, 2026" [ref=f3e142]:
+              - generic "29 tháng 11, 2026" [ref=f3e144]:
+                - generic [ref=f3e145]:
+                  - generic [ref=f3e146]: CN
+                  - strong [ref=f3e147]: "29"
+        - rowgroup [ref=f3e148]:
+          - row [ref=f3e154]:
+            - generic [ref=f3e155]: Cả ngày
+            - gridcell [ref=f3e157]
+            - gridcell [ref=f3e159]
+            - gridcell [ref=f3e161]
+            - gridcell [ref=f3e163]
+            - gridcell [ref=f3e165]
+            - gridcell [ref=f3e167]
+            - gridcell [ref=f3e169]
+          - generic [ref=f3e173]:
+            - table [aria-hidden] [ref=f3e175]:
+              - rowgroup [ref=f3e178]:
+                - row [ref=f3e179]:
+                  - cell [ref=f3e180]:
+                    - generic [ref=f3e181]: 00 giờ
+                  - cell [ref=f3e183]
+                - row [ref=f3e184]:
+                  - cell [ref=f3e185]:
+                    - generic [ref=f3e186]: 01 giờ
+                  - cell [ref=f3e188]
+                - row [ref=f3e189]:
+                  - cell [ref=f3e190]:
+                    - generic [ref=f3e191]: 02 giờ
+                  - cell [ref=f3e193]
+                - row [ref=f3e194]:
+                  - cell [ref=f3e195]:
+                    - generic [ref=f3e196]: 03 giờ
+                  - cell [ref=f3e198]
+                - row [ref=f3e199]:
+                  - cell [ref=f3e200]:
+                    - generic [ref=f3e201]: 04 giờ
+                  - cell [ref=f3e203]
+                - row [ref=f3e204]:
+                  - cell [ref=f3e205]:
+                    - generic [ref=f3e206]: 05 giờ
+                  - cell [ref=f3e208]
+                - row [ref=f3e209]:
+                  - cell [ref=f3e210]:
+                    - generic [ref=f3e211]: 06 giờ
+                  - cell [ref=f3e213]
+                - row [ref=f3e214]:
+                  - cell [ref=f3e215]:
+                    - generic [ref=f3e216]: 07 giờ
+                  - cell [ref=f3e218]
+                - row [ref=f3e219]:
+                  - cell [ref=f3e220]:
+                    - generic [ref=f3e221]: 08 giờ
+                  - cell [ref=f3e223]
+                - row [ref=f3e224]:
+                  - cell [ref=f3e225]:
+                    - generic [ref=f3e226]: 09 giờ
+                  - cell [ref=f3e228]
+                - row [ref=f3e229]:
+                  - cell [ref=f3e230]:
+                    - generic [ref=f3e231]: 10 giờ
+                  - cell [ref=f3e233]
+                - row [ref=f3e234]:
+                  - cell [ref=f3e235]:
+                    - generic [ref=f3e236]: 11 giờ
+                  - cell [ref=f3e238]
+                - row [ref=f3e239]:
+                  - cell [ref=f3e240]:
+                    - generic [ref=f3e241]: 12 giờ
+                  - cell [ref=f3e243]
+                - row [ref=f3e244]:
+                  - cell [ref=f3e245]:
+                    - generic [ref=f3e246]: 13 giờ
+                  - cell [ref=f3e248]
+                - row [ref=f3e249]:
+                  - cell [ref=f3e250]:
+                    - generic [ref=f3e251]: 14 giờ
+                  - cell [ref=f3e253]
+                - row [ref=f3e254]:
+                  - cell [ref=f3e255]:
+                    - generic [ref=f3e256]: 15 giờ
+                  - cell [ref=f3e258]
+                - row [ref=f3e259]:
+                  - cell [ref=f3e260]:
+                    - generic [ref=f3e261]: 16 giờ
+                  - cell [ref=f3e263]
+                - row [ref=f3e264]:
+                  - cell [ref=f3e265]:
+                    - generic [ref=f3e266]: 17 giờ
+                  - cell [ref=f3e268]
+                - row [ref=f3e269]:
+                  - cell [ref=f3e270]:
+                    - generic [ref=f3e271]: 18 giờ
+                  - cell [ref=f3e273]
+                - row [ref=f3e274]:
+                  - cell [ref=f3e275]:
+                    - generic [ref=f3e276]: 19 giờ
+                  - cell [ref=f3e278]
+                - row [ref=f3e279]:
+                  - cell [ref=f3e280]:
+                    - generic [ref=f3e281]: 20 giờ
+                  - cell [ref=f3e283]
+                - row [ref=f3e284]:
+                  - cell [ref=f3e285]:
+                    - generic [ref=f3e286]: 21 giờ
+                  - cell [ref=f3e288]
+                - row [ref=f3e289]:
+                  - cell [ref=f3e290]:
+                    - generic [ref=f3e291]: 22 giờ
+                  - cell [ref=f3e293]
+                - row [ref=f3e294]:
+                  - cell [ref=f3e295]:
+                    - generic [ref=f3e296]: 23 giờ
+                  - cell [ref=f3e298]
+            - row [ref=f3e302]:
+              - gridcell [ref=f3e305]
+              - gridcell [ref=f3e308]
+              - gridcell [ref=f3e311]
+              - gridcell [ref=f3e314]
+              - gridcell [ref=f3e317]
+              - gridcell [ref=f3e320]
+              - gridcell [ref=f3e323]:
+                - generic [ref=f3e324]:
+                  - generic:
+                    - generic "An Nhiên - MA · 08:00–08:30" [ref=f3e326] [cursor=pointer]:
+                      - generic "An Nhiên - MA · 08:00–08:30" [ref=f3e328]:
+                        - generic [ref=f3e329]: An Nhiên - MA
+                        - generic [ref=f3e331]: 08:00–08:30
+                    - generic "MA, Hoàng Linh, Thu Hà · 10:00–11:00" [ref=f3e333] [cursor=pointer]:
+                      - generic "MA, Hoàng Linh, Thu Hà · 10:00–11:00" [ref=f3e335]:
+                        - generic [ref=f3e336]: MA, Hoàng Linh, Thu Hà
+                        - generic [ref=f3e338]: 10:00–11:00
+                    - generic "MA" [ref=f3e340] [cursor=pointer]:
+                      - generic "MA" [ref=f3e342]
+      - generic "Thống kê giờ trong khoảng đang xem" [ref=f3e346]:
+        - generic [ref=f3e347]:
+          - generic [ref=f3e348]:
+            - text: Tổng giờ làm
+            - strong [ref=f3e349]: 0 giờ
+          - generic [ref=f3e350]:
+            - text: Tư vấn
+            - strong [ref=f3e351]: 0 giờ
+          - generic [ref=f3e352]:
+            - text: Trị liệu
+            - strong [ref=f3e353]: 0 giờ
+          - generic [ref=f3e354]:
+            - text: Khác
+            - strong [ref=f3e355]: 0 giờ
+          - generic [ref=f3e356]:
+            - text: Trống
+            - strong [ref=f3e357]: 120 giờ
+        - button "Chi tiết giờ làm" [ref=f3e358] [cursor=pointer]
+      - group [ref=f3e359]:
+        - generic "Chú thích màu & trạng thái" [ref=f3e360] [cursor=pointer]

@@ -2,7 +2,7 @@ import { addDays, localDate, monday } from './domain';
 import type { Data, Lesson } from './types';
 export function seedData(): Data {
  const week=monday(); const today=localDate();
- const employees=[['Mai Anh','Trị liệu ngôn ngữ','#3d8479'],['Hoàng Linh','Giáo dục đặc biệt','#c28b50'],['Thu Hà','Can thiệp sớm','#8a80b0'],['Minh Khang','Kỹ năng xã hội','#6793b4']].map((x,i)=>({id:`e${i}`,version:1,name:x[0],email:`giaovien${i+1}@example.com`,phone:'',specialty:x[1],color:x[2],active:true}));
+ const employees=[['Mai Anh','Trị liệu ngôn ngữ','#3d8479'],['Hoàng Linh','Giáo dục đặc biệt','#c28b50'],['Thu Hà','Can thiệp sớm','#8a80b0'],['Minh Khang','Kỹ năng xã hội','#6793b4']].map((x,i)=>({id:`e${i}`,version:1,name:x[0],short_name:'',email:`giaovien${i+1}@example.com`,phone:'',specialty:x[1],color:x[2],active:true}));
  const students=['An Nhiên','Minh An','Bảo Nam','Khánh Chi','Gia Huy','Tuệ Lâm','Đức Minh','Hà My'].map((name,i)=>({id:`s${i}`,version:1,name,birth_date:`2020-0${i+1}-12`,start_date:'2026-09-01',notes:i%2?'Con thích các hoạt động trực quan. Hãy dành thời gian để con làm quen.':'Sử dụng câu hướng dẫn ngắn, rõ ràng. Con yêu thích âm nhạc và các trò chơi ghép hình.',active:true}));
  const parents=students.map((s,i)=>({id:`p${i}`,version:1,name:['Nguyễn Thùy Dương','Trần Minh Đức','Lê Thanh Hương','Phạm Ngọc Anh'][i%4],email:`phuhuynh${i+1}@example.com`,phone:'',active:true}));
  const lessons: Lesson[]=[];

@@ -1,0 +1,335 @@
+- generic [ref=f1e3]:
+  - link "Đến nội dung chính" [ref=f1e4] [cursor=pointer]:
+    - /url: "#main-content"
+  - complementary [ref=f1e5]:
+    - img "Gánh Xiếc – Bênh vực tự kỉ" [ref=f1e8]
+    - navigation "Điều hướng chính" [ref=f1e9]:
+      - button "Lịch làm việc" [ref=f1e10] [cursor=pointer]
+      - button "Nhân sự" [ref=f1e13] [cursor=pointer]
+      - button "Hồ sơ" [ref=f1e19] [cursor=pointer]
+      - button "Tài khoản" [ref=f1e22] [cursor=pointer]
+      - button "Cài đặt" [ref=f1e26] [cursor=pointer]
+    - generic [ref=f1e30]:
+      - button "Trợ giúp" [ref=f1e31] [cursor=pointer]
+      - generic [ref=f1e36]:
+        - strong [ref=f1e37]: Thanh Trí
+        - generic [ref=f1e38]: tranthanhtrivn@gmail.com
+        - generic [ref=f1e39]: Quản trị viên
+  - generic [ref=f1e40]:
+    - generic [ref=f1e41]:
+      - generic [ref=f1e42]: Dữ liệu mẫu · Thay đổi chỉ lưu trong phiên này
+      - button "Cấu hình dữ liệu thật" [ref=f1e43] [cursor=pointer]
+    - main [ref=f1e44]:
+      - generic [ref=f1e45]:
+        - heading "Lịch làm việc" [level=1] [ref=f1e46]
+        - button "Cần xử lý 24" [ref=f1e47] [cursor=pointer]:
+          - text: Cần xử lý
+          - generic [ref=f1e48]: "24"
+      - region "Lịch công việc" [ref=f1e49]:
+        - generic [ref=f1e50]:
+          - generic [ref=f1e51]:
+            - button "Hôm nay" [ref=f1e52] [cursor=pointer]
+            - button "Khoảng thời gian trước" [ref=f1e53] [cursor=pointer]
+            - button "Khoảng thời gian sau" [ref=f1e56] [cursor=pointer]
+            - button "Chọn ngày, 23 – 29 thg 11, 2026" [ref=f1e59] [cursor=pointer]:
+              - generic [ref=f1e60]: 23 – 29 thg 11, 2026
+          - generic [ref=f1e63]:
+            - group "Chế độ xem lịch" [ref=f1e64]:
+              - button "Ngày" [ref=f1e65] [cursor=pointer]
+              - button "Tuần" [pressed] [ref=f1e66] [cursor=pointer]
+              - button "Tháng" [ref=f1e67] [cursor=pointer]
+              - button "Danh sách" [ref=f1e68] [cursor=pointer]
+            - button "Thêm giờ làm" [ref=f1e69] [cursor=pointer]
+        - generic [ref=f1e71]:
+          - combobox "Lọc nhân sự" [ref=f1e72]:
+            - option "Tất cả nhân sự" [selected]
+            - option "Mai Anh"
+            - option "Hoàng Linh"
+            - option "Thu Hà"
+            - option "Minh Khang"
+          - button "Bộ lọc" [ref=f1e73] [cursor=pointer]
+        - grid [ref=f1e80]:
+          - rowgroup [ref=f1e81]:
+            - row [ref=f1e86]:
+              - columnheader "23 tháng 11, 2026" [ref=f1e87]:
+                - generic "23 tháng 11, 2026" [ref=f1e89]:
+                  - generic [ref=f1e90]:
+                    - generic [ref=f1e91]: Thứ 2
+                    - strong [ref=f1e92]: "23"
+              - columnheader "24 tháng 11, 2026" [ref=f1e93]:
+                - generic "24 tháng 11, 2026" [ref=f1e95]:
+                  - generic [ref=f1e96]:
+                    - generic [ref=f1e97]: Thứ 3
+                    - strong [ref=f1e98]: "24"
+              - columnheader "25 tháng 11, 2026" [ref=f1e99]:
+                - generic "25 tháng 11, 2026" [ref=f1e101]:
+                  - generic [ref=f1e102]:
+                    - generic [ref=f1e103]: Thứ 4
+                    - strong [ref=f1e104]: "25"
+              - columnheader "26 tháng 11, 2026" [ref=f1e105]:
+                - generic "26 tháng 11, 2026" [ref=f1e107]:
+                  - generic [ref=f1e108]:
+                    - generic [ref=f1e109]: Thứ 5
+                    - strong [ref=f1e110]: "26"
+              - columnheader "27 tháng 11, 2026" [ref=f1e111]:
+                - generic "27 tháng 11, 2026" [ref=f1e113]:
+                  - generic [ref=f1e114]:
+                    - generic [ref=f1e115]: Thứ 6
+                    - strong [ref=f1e116]: "27"
+              - columnheader "28 tháng 11, 2026" [ref=f1e117]:
+                - generic "28 tháng 11, 2026" [ref=f1e119]:
+                  - generic [ref=f1e120]:
+                    - generic [ref=f1e121]: Thứ 7
+                    - strong [ref=f1e122]: "28"
+              - columnheader "29 tháng 11, 2026" [ref=f1e123]:
+                - generic "29 tháng 11, 2026" [ref=f1e125]:
+                  - generic [ref=f1e126]:
+                    - generic [ref=f1e127]: CN
+                    - strong [ref=f1e128]: "29"
+          - rowgroup [ref=f1e129]:
+            - row [ref=f1e135]:
+              - generic [ref=f1e136]: Cả ngày
+              - gridcell [ref=f1e138]
+              - gridcell [ref=f1e140]
+              - gridcell [ref=f1e142]
+              - gridcell [ref=f1e144]
+              - gridcell [ref=f1e146]
+              - gridcell [ref=f1e148]
+              - gridcell [ref=f1e150]
+            - generic [ref=f1e154]:
+              - table [aria-hidden] [ref=f1e156]:
+                - rowgroup [ref=f1e159]:
+                  - row [ref=f1e160]:
+                    - cell [ref=f1e161]:
+                      - generic [ref=f1e162]: 00 giờ
+                    - cell [ref=f1e164]
+                  - row [ref=f1e165]:
+                    - cell [ref=f1e166]:
+                      - generic [ref=f1e167]: 01 giờ
+                    - cell [ref=f1e169]
+                  - row [ref=f1e170]:
+                    - cell [ref=f1e171]:
+                      - generic [ref=f1e172]: 02 giờ
+                    - cell [ref=f1e174]
+                  - row [ref=f1e175]:
+                    - cell [ref=f1e176]:
+                      - generic [ref=f1e177]: 03 giờ
+                    - cell [ref=f1e179]
+                  - row [ref=f1e180]:
+                    - cell [ref=f1e181]:
+                      - generic [ref=f1e182]: 04 giờ
+                    - cell [ref=f1e184]
+                  - row [ref=f1e185]:
+                    - cell [ref=f1e186]:
+                      - generic [ref=f1e187]: 05 giờ
+                    - cell [ref=f1e189]
+                  - row [ref=f1e190]:
+                    - cell [ref=f1e191]:
+                      - generic [ref=f1e192]: 06 giờ
+                    - cell [ref=f1e194]
+                  - row [ref=f1e195]:
+                    - cell [ref=f1e196]:
+                      - generic [ref=f1e197]: 07 giờ
+                    - cell [ref=f1e199]
+                  - row [ref=f1e200]:
+                    - cell [ref=f1e201]:
+                      - generic [ref=f1e202]: 08 giờ
+                    - cell [ref=f1e204]
+                  - row [ref=f1e205]:
+                    - cell [ref=f1e206]:
+                      - generic [ref=f1e207]: 09 giờ
+                    - cell [ref=f1e209]
+                  - row [ref=f1e210]:
+                    - cell [ref=f1e211]:
+                      - generic [ref=f1e212]: 10 giờ
+                    - cell [ref=f1e214]
+                  - row [ref=f1e215]:
+                    - cell [ref=f1e216]:
+                      - generic [ref=f1e217]: 11 giờ
+                    - cell [ref=f1e219]
+                  - row [ref=f1e220]:
+                    - cell [ref=f1e221]:
+                      - generic [ref=f1e222]: 12 giờ
+                    - cell [ref=f1e224]
+                  - row [ref=f1e225]:
+                    - cell [ref=f1e226]:
+                      - generic [ref=f1e227]: 13 giờ
+                    - cell [ref=f1e229]
+                  - row [ref=f1e230]:
+                    - cell [ref=f1e231]:
+                      - generic [ref=f1e232]: 14 giờ
+                    - cell [ref=f1e234]
+                  - row [ref=f1e235]:
+                    - cell [ref=f1e236]:
+                      - generic [ref=f1e237]: 15 giờ
+                    - cell [ref=f1e239]
+                  - row [ref=f1e240]:
+                    - cell [ref=f1e241]:
+                      - generic [ref=f1e242]: 16 giờ
+                    - cell [ref=f1e244]
+                  - row [ref=f1e245]:
+                    - cell [ref=f1e246]:
+                      - generic [ref=f1e247]: 17 giờ
+                    - cell [ref=f1e249]
+                  - row [ref=f1e250]:
+                    - cell [ref=f1e251]:
+                      - generic [ref=f1e252]: 18 giờ
+                    - cell [ref=f1e254]
+                  - row [ref=f1e255]:
+                    - cell [ref=f1e256]:
+                      - generic [ref=f1e257]: 19 giờ
+                    - cell [ref=f1e259]
+                  - row [ref=f1e260]:
+                    - cell [ref=f1e261]:
+                      - generic [ref=f1e262]: 20 giờ
+                    - cell [ref=f1e264]
+                  - row [ref=f1e265]:
+                    - cell [ref=f1e266]:
+                      - generic [ref=f1e267]: 21 giờ
+                    - cell [ref=f1e269]
+                  - row [ref=f1e270]:
+                    - cell [ref=f1e271]:
+                      - generic [ref=f1e272]: 22 giờ
+                    - cell [ref=f1e274]
+                  - row [ref=f1e275]:
+                    - cell [ref=f1e276]:
+                      - generic [ref=f1e277]: 23 giờ
+                    - cell [ref=f1e279]
+              - row [ref=f1e283]:
+                - gridcell [ref=f1e286]:
+                  - generic [ref=f1e287]:
+                    - generic:
+                      - generic "Học sinh - Mai Anh · 08:00–09:00" [ref=f1e289] [cursor=pointer]:
+                        - generic "Học sinh - Mai Anh · 08:00–09:00" [ref=f1e291]:
+                          - generic [ref=f1e292]: Học sinh - Mai Anh
+                          - generic [ref=f1e294]: 08:00–09:00
+                      - generic "Học sinh - Thu Hà · 10:00–11:00" [ref=f1e296] [cursor=pointer]:
+                        - generic "Học sinh - Thu Hà · 10:00–11:00" [ref=f1e298]:
+                          - generic [ref=f1e299]: Học sinh - Thu Hà
+                          - generic [ref=f1e301]: 10:00–11:00
+                      - generic "Học sinh - Mai Anh · 14:00–15:00" [ref=f1e303] [cursor=pointer]:
+                        - generic "Học sinh - Mai Anh · 14:00–15:00" [ref=f1e305]:
+                          - generic [ref=f1e306]: Học sinh - Mai Anh
+                          - generic [ref=f1e308]: 14:00–15:00
+                      - generic "Học sinh - Thu Hà · 16:00–17:00" [ref=f1e310] [cursor=pointer]:
+                        - generic "Học sinh - Thu Hà · 16:00–17:00" [ref=f1e312]:
+                          - generic [ref=f1e313]: Học sinh - Thu Hà
+                          - generic [ref=f1e315]: 16:00–17:00
+                - gridcell [ref=f1e317]:
+                  - generic [ref=f1e318]:
+                    - generic:
+                      - generic "Học sinh - Hoàng Linh · 08:00–09:00" [ref=f1e320] [cursor=pointer]:
+                        - generic "Học sinh - Hoàng Linh · 08:00–09:00" [ref=f1e322]:
+                          - generic [ref=f1e323]: Học sinh - Hoàng Linh
+                          - generic [ref=f1e325]: 08:00–09:00
+                      - generic "Học sinh - Minh Khang · 10:00–11:00" [ref=f1e327] [cursor=pointer]:
+                        - generic "Học sinh - Minh Khang · 10:00–11:00" [ref=f1e329]:
+                          - generic [ref=f1e330]: Học sinh - Minh Khang
+                          - generic [ref=f1e332]: 10:00–11:00
+                      - generic "Học sinh - Hoàng Linh · 14:00–15:00" [ref=f1e334] [cursor=pointer]:
+                        - generic "Học sinh - Hoàng Linh · 14:00–15:00" [ref=f1e336]:
+                          - generic [ref=f1e337]: Học sinh - Hoàng Linh
+                          - generic [ref=f1e339]: 14:00–15:00
+                      - generic "Học sinh - Minh Khang · 16:00–17:00" [ref=f1e341] [cursor=pointer]:
+                        - generic "Học sinh - Minh Khang · 16:00–17:00" [ref=f1e343]:
+                          - generic [ref=f1e344]: Học sinh - Minh Khang
+                          - generic [ref=f1e346]: 16:00–17:00
+                - gridcell [ref=f1e348]:
+                  - generic [ref=f1e349]:
+                    - generic:
+                      - generic "Học sinh - Thu Hà · 08:00–09:00" [ref=f1e351] [cursor=pointer]:
+                        - generic "Học sinh - Thu Hà · 08:00–09:00" [ref=f1e353]:
+                          - generic [ref=f1e354]: Học sinh - Thu Hà
+                          - generic [ref=f1e356]: 08:00–09:00
+                      - generic "Học sinh - Mai Anh · 10:00–11:00" [ref=f1e358] [cursor=pointer]:
+                        - generic "Học sinh - Mai Anh · 10:00–11:00" [ref=f1e360]:
+                          - generic [ref=f1e361]: Học sinh - Mai Anh
+                          - generic [ref=f1e363]: 10:00–11:00
+                      - generic "Học sinh - Thu Hà · 14:00–15:00" [ref=f1e365] [cursor=pointer]:
+                        - generic "Học sinh - Thu Hà · 14:00–15:00" [ref=f1e367]:
+                          - generic [ref=f1e368]: Học sinh - Thu Hà
+                          - generic [ref=f1e370]: 14:00–15:00
+                      - generic "Học sinh - Mai Anh · 16:00–17:00" [ref=f1e372] [cursor=pointer]:
+                        - generic "Học sinh - Mai Anh · 16:00–17:00" [ref=f1e374]:
+                          - generic [ref=f1e375]: Học sinh - Mai Anh
+                          - generic [ref=f1e377]: 16:00–17:00
+                - gridcell [ref=f1e379]:
+                  - generic [ref=f1e380]:
+                    - generic:
+                      - generic "Học sinh - Minh Khang · 08:00–09:00" [ref=f1e382] [cursor=pointer]:
+                        - generic "Học sinh - Minh Khang · 08:00–09:00" [ref=f1e384]:
+                          - generic [ref=f1e385]: Học sinh - Minh Khang
+                          - generic [ref=f1e387]: 08:00–09:00
+                      - generic "Học sinh - Hoàng Linh · 10:00–11:00" [ref=f1e389] [cursor=pointer]:
+                        - generic "Học sinh - Hoàng Linh · 10:00–11:00" [ref=f1e391]:
+                          - generic [ref=f1e392]: Học sinh - Hoàng Linh
+                          - generic [ref=f1e394]: 10:00–11:00
+                      - generic "Học sinh - Minh Khang · 14:00–15:00" [ref=f1e396] [cursor=pointer]:
+                        - generic "Học sinh - Minh Khang · 14:00–15:00" [ref=f1e398]:
+                          - generic [ref=f1e399]: Học sinh - Minh Khang
+                          - generic [ref=f1e401]: 14:00–15:00
+                      - generic "Học sinh - Hoàng Linh · 16:00–17:00" [ref=f1e403] [cursor=pointer]:
+                        - generic "Học sinh - Hoàng Linh · 16:00–17:00" [ref=f1e405]:
+                          - generic [ref=f1e406]: Học sinh - Hoàng Linh
+                          - generic [ref=f1e408]: 16:00–17:00
+                - gridcell [ref=f1e410]:
+                  - generic [ref=f1e411]:
+                    - generic:
+                      - generic "Học sinh - Mai Anh · 08:00–09:00" [ref=f1e413] [cursor=pointer]:
+                        - generic "Học sinh - Mai Anh · 08:00–09:00" [ref=f1e415]:
+                          - generic [ref=f1e416]: Học sinh - Mai Anh
+                          - generic [ref=f1e418]: 08:00–09:00
+                      - generic "Học sinh - Thu Hà · 10:00–11:00" [ref=f1e420] [cursor=pointer]:
+                        - generic "Học sinh - Thu Hà · 10:00–11:00" [ref=f1e422]:
+                          - generic [ref=f1e423]: Học sinh - Thu Hà
+                          - generic [ref=f1e425]: 10:00–11:00
+                      - generic "Học sinh - Mai Anh · 14:00–15:00" [ref=f1e427] [cursor=pointer]:
+                        - generic "Học sinh - Mai Anh · 14:00–15:00" [ref=f1e429]:
+                          - generic [ref=f1e430]: Học sinh - Mai Anh
+                          - generic [ref=f1e432]: 14:00–15:00
+                      - generic "Học sinh - Thu Hà · 16:00–17:00" [ref=f1e434] [cursor=pointer]:
+                        - generic "Học sinh - Thu Hà · 16:00–17:00" [ref=f1e436]:
+                          - generic [ref=f1e437]: Học sinh - Thu Hà
+                          - generic [ref=f1e439]: 16:00–17:00
+                - gridcell [ref=f1e441]:
+                  - generic [ref=f1e442]:
+                    - generic:
+                      - generic "Học sinh - Hoàng Linh · 08:00–09:00" [ref=f1e444] [cursor=pointer]:
+                        - generic "Học sinh - Hoàng Linh · 08:00–09:00" [ref=f1e446]:
+                          - generic [ref=f1e447]: Học sinh - Hoàng Linh
+                          - generic [ref=f1e449]: 08:00–09:00
+                      - generic "Học sinh - Minh Khang · 10:00–11:00" [ref=f1e451] [cursor=pointer]:
+                        - generic "Học sinh - Minh Khang · 10:00–11:00" [ref=f1e453]:
+                          - generic [ref=f1e454]: Học sinh - Minh Khang
+                          - generic [ref=f1e456]: 10:00–11:00
+                      - generic "Học sinh - Hoàng Linh · 14:00–15:00" [ref=f1e458] [cursor=pointer]:
+                        - generic "Học sinh - Hoàng Linh · 14:00–15:00" [ref=f1e460]:
+                          - generic [ref=f1e461]: Học sinh - Hoàng Linh
+                          - generic [ref=f1e463]: 14:00–15:00
+                      - generic "Học sinh - Minh Khang · 16:00–17:00" [ref=f1e465] [cursor=pointer]:
+                        - generic "Học sinh - Minh Khang · 16:00–17:00" [ref=f1e467]:
+                          - generic [ref=f1e468]: Học sinh - Minh Khang
+                          - generic [ref=f1e470]: 16:00–17:00
+                - gridcell [ref=f1e472]
+        - generic "Thống kê giờ trong khoảng đang xem" [ref=f1e475]:
+          - generic [ref=f1e476]:
+            - generic [ref=f1e477]:
+              - text: Tổng giờ làm
+              - strong [ref=f1e478]: 24 giờ
+            - generic [ref=f1e479]:
+              - text: Tư vấn
+              - strong [ref=f1e480]: 0 giờ
+            - generic [ref=f1e481]:
+              - text: Trị liệu
+              - strong [ref=f1e482]: 0 giờ
+            - generic [ref=f1e483]:
+              - text: Khác
+              - strong [ref=f1e484]: 24 giờ
+            - generic [ref=f1e485]:
+              - text: Trống
+              - strong [ref=f1e486]: 100 giờ
+              - text: · Vượt 4 giờ
+          - button "Chi tiết giờ làm" [ref=f1e487] [cursor=pointer]
+        - paragraph [ref=f1e488]: Có 24 giờ cũ chưa phân loại trong mục Khác.
+        - group [ref=f1e489]:
+          - generic "Chú thích màu & trạng thái" [ref=f1e490] [cursor=pointer]

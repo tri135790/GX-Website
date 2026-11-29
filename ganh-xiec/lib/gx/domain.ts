@@ -1,4 +1,4 @@
-import type { Lesson } from './types';
+import type { Lesson, Employee } from './types';
 export function allowsParticipants(kind: Lesson['work_kind']) { return kind==='meeting'||kind==='consultation_therapy'; }
 export function participantIds(l: Pick<Lesson,'employee_id'|'work_kind'|'support_employee_ids'>): string[] { return [...new Set([l.employee_id,...(allowsParticipants(l.work_kind)?l.support_employee_ids||[]:[])])].filter(Boolean); }
 export function hasParticipant(l: Pick<Lesson,'employee_id'|'work_kind'|'support_employee_ids'>, id: string | null | undefined) { return !!id && participantIds(l).includes(id); }
@@ -35,3 +35,18 @@ export function validateLesson(l: Lesson, list: Lesson[]) {
 export function inRange(l: Lesson, start: string, endExclusive: string) { const date=localDate(l.starts_at); return date>=start&&date<endExclusive; }
 
 export function workUtilization(list:Lesson[],start:string,end:string,employeeIds:string[]){let free=0,over=0;for(let d=start;d<end;d=addDays(d,1)){const capacity=workCapacity(d,addDays(d,1));for(const id of employeeIds){const used=totals(list.filter(l=>hasParticipant(l,id)&&localDate(l.starts_at)===d)).actual;free+=Math.max(0,capacity-used);over+=Math.max(0,used-capacity);}}return {free,over};}
+
+// These exceptions affect workforce totals/capacity only, never service totals.
+export function excludesWorkHours(employee:Pick<Employee,'name'>){
+ return employee.name==='HD'||employee.name==='Lê Thị Phương Hoa';
+}
+export function workforceEmployees(employees:Employee[],employeeId=''){
+ return employees.filter(e=>!excludesWorkHours(e)&&(!employeeId||e.id===employeeId));
+}
+export function calendarTotals(lessons:Lesson[],employees:Employee[],employeeId=''){
+ const excluded=new Set(employees.filter(excludesWorkHours).map(e=>e.id));
+ const selected=lessons.filter(l=>!employeeId||hasParticipant(l,employeeId));
+ const service=totals(selected,employeeId||undefined);
+ const eligible=selected.filter(l=>employeeId?!excluded.has(employeeId):participantIds(l).some(id=>!excluded.has(id)));
+ return {...service,actual:totals(eligible,employeeId||undefined).actual};
+}

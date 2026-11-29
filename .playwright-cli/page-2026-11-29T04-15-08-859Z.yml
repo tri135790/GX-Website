@@ -1,0 +1,503 @@
+- generic [ref=e3]:
+  - link "Đến nội dung chính" [ref=e4] [cursor=pointer]:
+    - /url: "#main-content"
+  - complementary [ref=e5]:
+    - img "Gánh Xiếc – Bênh vực tự kỉ" [ref=e8]
+    - navigation "Điều hướng chính" [ref=e9]:
+      - button "Lịch làm việc" [ref=e10] [cursor=pointer]
+      - button "Nhân sự" [ref=e13] [cursor=pointer]
+      - button "Hồ sơ" [ref=e19] [cursor=pointer]
+      - button "Tài khoản" [ref=e22] [cursor=pointer]
+      - button "Cài đặt" [ref=e26] [cursor=pointer]
+    - generic [ref=e30]:
+      - button "Trợ giúp" [ref=e31] [cursor=pointer]
+      - generic [ref=e36]:
+        - strong [ref=e37]: Thanh Trí
+        - generic [ref=e38]: tranthanhtrivn@gmail.com
+        - generic [ref=e39]: Quản trị viên
+  - generic [ref=e40]:
+    - generic [ref=e41]:
+      - generic [ref=e42]: Dữ liệu mẫu · Thay đổi chỉ lưu trong phiên này
+      - button "Cấu hình dữ liệu thật" [ref=e43] [cursor=pointer]
+    - main [ref=e44]:
+      - generic [ref=e45]:
+        - heading "Lịch làm việc" [level=1] [ref=e46]
+        - button "Cần xử lý 24" [ref=e47] [cursor=pointer]:
+          - text: Cần xử lý
+          - generic [ref=e48]: "24"
+      - region "Lịch công việc" [ref=e49]:
+        - generic [ref=e50]:
+          - generic [ref=e51]:
+            - button "Hôm nay" [ref=e52] [cursor=pointer]
+            - button "Khoảng thời gian trước" [ref=e53] [cursor=pointer]
+            - button "Khoảng thời gian sau" [ref=e56] [cursor=pointer]
+            - button "Chọn ngày, 23 – 29 thg 11, 2026" [ref=e59] [cursor=pointer]:
+              - generic [ref=e60]: 23 – 29 thg 11, 2026
+          - generic [ref=e63]:
+            - group "Chế độ xem lịch" [ref=e64]:
+              - button "Ngày" [ref=e65] [cursor=pointer]
+              - button "Tuần" [pressed] [ref=e66] [cursor=pointer]
+              - button "Tháng" [ref=e67] [cursor=pointer]
+              - button "Danh sách" [ref=e68] [cursor=pointer]
+            - button "Thêm giờ làm" [ref=e69] [cursor=pointer]
+        - generic [ref=e71]:
+          - combobox "Lọc nhân sự" [ref=e72]:
+            - option "Tất cả nhân sự" [selected]
+            - option "Mai Anh"
+            - option "Hoàng Linh"
+            - option "Thu Hà"
+            - option "Minh Khang"
+          - button "Bộ lọc" [ref=e73] [cursor=pointer]
+        - grid [ref=e80]:
+          - rowgroup [ref=e81]:
+            - row [ref=e86]:
+              - columnheader "23 tháng 11, 2026" [ref=e87]:
+                - generic "23 tháng 11, 2026" [ref=e89]:
+                  - generic [ref=e90]:
+                    - generic [ref=e91]: Thứ 2
+                    - strong [ref=e92]: "23"
+              - columnheader "24 tháng 11, 2026" [ref=e93]:
+                - generic "24 tháng 11, 2026" [ref=e95]:
+                  - generic [ref=e96]:
+                    - generic [ref=e97]: Thứ 3
+                    - strong [ref=e98]: "24"
+              - columnheader "25 tháng 11, 2026" [ref=e99]:
+                - generic "25 tháng 11, 2026" [ref=e101]:
+                  - generic [ref=e102]:
+                    - generic [ref=e103]: Thứ 4
+                    - strong [ref=e104]: "25"
+              - columnheader "26 tháng 11, 2026" [ref=e105]:
+                - generic "26 tháng 11, 2026" [ref=e107]:
+                  - generic [ref=e108]:
+                    - generic [ref=e109]: Thứ 5
+                    - strong [ref=e110]: "26"
+              - columnheader "27 tháng 11, 2026" [ref=e111]:
+                - generic "27 tháng 11, 2026" [ref=e113]:
+                  - generic [ref=e114]:
+                    - generic [ref=e115]: Thứ 6
+                    - strong [ref=e116]: "27"
+              - columnheader "28 tháng 11, 2026" [ref=e117]:
+                - generic "28 tháng 11, 2026" [ref=e119]:
+                  - generic [ref=e120]:
+                    - generic [ref=e121]: Thứ 7
+                    - strong [ref=e122]: "28"
+              - columnheader "29 tháng 11, 2026" [ref=e123]:
+                - generic "29 tháng 11, 2026" [ref=e125]:
+                  - generic [ref=e126]:
+                    - generic [ref=e127]: CN
+                    - strong [ref=e128]: "29"
+          - rowgroup [ref=e129]:
+            - row [ref=e135]:
+              - generic [ref=e136]: Cả ngày
+              - gridcell [ref=e138]
+              - gridcell [ref=e141]
+              - gridcell [ref=e144]
+              - gridcell [ref=e147]
+              - gridcell [ref=e150]
+              - gridcell [ref=e153]
+              - gridcell [ref=e156]
+            - generic [ref=e161]:
+              - table [aria-hidden] [ref=e163]:
+                - rowgroup [ref=e166]:
+                  - row [ref=e167]:
+                    - cell [ref=e168]:
+                      - generic [ref=e169]: 00 giờ
+                    - cell [ref=e171]
+                  - row [ref=e172]:
+                    - cell [ref=e173]
+                    - cell [ref=e174]
+                  - row [ref=e175]:
+                    - cell [ref=e176]:
+                      - generic [ref=e177]: 01 giờ
+                    - cell [ref=e179]
+                  - row [ref=e180]:
+                    - cell [ref=e181]
+                    - cell [ref=e182]
+                  - row [ref=e183]:
+                    - cell [ref=e184]:
+                      - generic [ref=e185]: 02 giờ
+                    - cell [ref=e187]
+                  - row [ref=e188]:
+                    - cell [ref=e189]
+                    - cell [ref=e190]
+                  - row [ref=e191]:
+                    - cell [ref=e192]:
+                      - generic [ref=e193]: 03 giờ
+                    - cell [ref=e195]
+                  - row [ref=e196]:
+                    - cell [ref=e197]
+                    - cell [ref=e198]
+                  - row [ref=e199]:
+                    - cell [ref=e200]:
+                      - generic [ref=e201]: 04 giờ
+                    - cell [ref=e203]
+                  - row [ref=e204]:
+                    - cell [ref=e205]
+                    - cell [ref=e206]
+                  - row [ref=e207]:
+                    - cell [ref=e208]:
+                      - generic [ref=e209]: 05 giờ
+                    - cell [ref=e211]
+                  - row [ref=e212]:
+                    - cell [ref=e213]
+                    - cell [ref=e214]
+                  - row [ref=e215]:
+                    - cell [ref=e216]:
+                      - generic [ref=e217]: 06 giờ
+                    - cell [ref=e219]
+                  - row [ref=e220]:
+                    - cell [ref=e221]
+                    - cell [ref=e222]
+                  - row [ref=e223]:
+                    - cell [ref=e224]:
+                      - generic [ref=e225]: 07 giờ
+                    - cell [ref=e227]
+                  - row [ref=e228]:
+                    - cell [ref=e229]
+                    - cell [ref=e230]
+                  - row [ref=e231]:
+                    - cell [ref=e232]:
+                      - generic [ref=e233]: 08 giờ
+                    - cell [ref=e235]
+                  - row [ref=e236]:
+                    - cell [ref=e237]
+                    - cell [ref=e238]
+                  - row [ref=e239]:
+                    - cell [ref=e240]:
+                      - generic [ref=e241]: 09 giờ
+                    - cell [ref=e243]
+                  - row [ref=e244]:
+                    - cell [ref=e245]
+                    - cell [ref=e246]
+                  - row [ref=e247]:
+                    - cell [ref=e248]:
+                      - generic [ref=e249]: 10 giờ
+                    - cell [ref=e251]
+                  - row [ref=e252]:
+                    - cell [ref=e253]
+                    - cell [ref=e254]
+                  - row [ref=e255]:
+                    - cell [ref=e256]:
+                      - generic [ref=e257]: 11 giờ
+                    - cell [ref=e259]
+                  - row [ref=e260]:
+                    - cell [ref=e261]
+                    - cell [ref=e262]
+                  - row [ref=e263]:
+                    - cell [ref=e264]:
+                      - generic [ref=e265]: 12 giờ
+                    - cell [ref=e267]
+                  - row [ref=e268]:
+                    - cell [ref=e269]
+                    - cell [ref=e270]
+                  - row [ref=e271]:
+                    - cell [ref=e272]:
+                      - generic [ref=e273]: 13 giờ
+                    - cell [ref=e275]
+                  - row [ref=e276]:
+                    - cell [ref=e277]
+                    - cell [ref=e278]
+                  - row [ref=e279]:
+                    - cell [ref=e280]:
+                      - generic [ref=e281]: 14 giờ
+                    - cell [ref=e283]
+                  - row [ref=e284]:
+                    - cell [ref=e285]
+                    - cell [ref=e286]
+                  - row [ref=e287]:
+                    - cell [ref=e288]:
+                      - generic [ref=e289]: 15 giờ
+                    - cell [ref=e291]
+                  - row [ref=e292]:
+                    - cell [ref=e293]
+                    - cell [ref=e294]
+                  - row [ref=e295]:
+                    - cell [ref=e296]:
+                      - generic [ref=e297]: 16 giờ
+                    - cell [ref=e299]
+                  - row [ref=e300]:
+                    - cell [ref=e301]
+                    - cell [ref=e302]
+                  - row [ref=e303]:
+                    - cell [ref=e304]:
+                      - generic [ref=e305]: 17 giờ
+                    - cell [ref=e307]
+                  - row [ref=e308]:
+                    - cell [ref=e309]
+                    - cell [ref=e310]
+                  - row [ref=e311]:
+                    - cell [ref=e312]:
+                      - generic [ref=e313]: 18 giờ
+                    - cell [ref=e315]
+                  - row [ref=e316]:
+                    - cell [ref=e317]
+                    - cell [ref=e318]
+                  - row [ref=e319]:
+                    - cell [ref=e320]:
+                      - generic [ref=e321]: 19 giờ
+                    - cell [ref=e323]
+                  - row [ref=e324]:
+                    - cell [ref=e325]
+                    - cell [ref=e326]
+                  - row [ref=e327]:
+                    - cell [ref=e328]:
+                      - generic [ref=e329]: 20 giờ
+                    - cell [ref=e331]
+                  - row [ref=e332]:
+                    - cell [ref=e333]
+                    - cell [ref=e334]
+                  - row [ref=e335]:
+                    - cell [ref=e336]:
+                      - generic [ref=e337]: 21 giờ
+                    - cell [ref=e339]
+                  - row [ref=e340]:
+                    - cell [ref=e341]
+                    - cell [ref=e342]
+                  - row [ref=e343]:
+                    - cell [ref=e344]:
+                      - generic [ref=e345]: 22 giờ
+                    - cell [ref=e347]
+                  - row [ref=e348]:
+                    - cell [ref=e349]
+                    - cell [ref=e350]
+                  - row [ref=e351]:
+                    - cell [ref=e352]:
+                      - generic [ref=e353]: 23 giờ
+                    - cell [ref=e355]
+                  - row [ref=e356]:
+                    - cell [ref=e357]
+                    - cell [ref=e358]
+              - row [ref=e362]:
+                - gridcell [ref=e365]:
+                  - generic [ref=e366]:
+                    - generic:
+                      - generic "An Nhiên · 08:00–09:00 · Mai Anh · https://meet.google.com/ · Hoàn thành" [ref=e368] [cursor=pointer]:
+                        - generic "An Nhiên · 08:00–09:00 · Mai Anh · https://meet.google.com/ · Hoàn thành" [ref=e370]:
+                          - generic [ref=e371]:
+                            - generic [ref=e372]: An Nhiên
+                            - img "Hoàn thành" [ref=e373]
+                          - generic [ref=e375]: 08:00–09:00
+                          - generic [ref=e376]: Mai Anh
+                          - generic [ref=e377]: https://meet.google.com/
+                      - generic "Bảo Nam · 10:00–11:00 · Thu Hà · Phòng 2 · Gánh Xiếc · Hoàn thành" [ref=e382] [cursor=pointer]:
+                        - generic "Bảo Nam · 10:00–11:00 · Thu Hà · Phòng 2 · Gánh Xiếc · Hoàn thành" [ref=e384]:
+                          - generic [ref=e385]:
+                            - generic [ref=e386]: Bảo Nam
+                            - img "Hoàn thành" [ref=e387]
+                          - generic [ref=e389]: 10:00–11:00
+                          - generic [ref=e390]: Thu Hà
+                          - generic [ref=e391]: Phòng 2 · Gánh Xiếc
+                      - generic "Gia Huy · 14:00–15:00 · Mai Anh · Phòng 3 · Gánh Xiếc · Hoàn thành" [ref=e396] [cursor=pointer]:
+                        - generic "Gia Huy · 14:00–15:00 · Mai Anh · Phòng 3 · Gánh Xiếc · Hoàn thành" [ref=e398]:
+                          - generic [ref=e399]:
+                            - generic [ref=e400]: Gia Huy
+                            - img "Hoàn thành" [ref=e401]
+                          - generic [ref=e403]: 14:00–15:00
+                          - generic [ref=e404]: Mai Anh
+                          - generic [ref=e405]: Phòng 3 · Gánh Xiếc
+                      - generic "Đức Minh · 16:00–17:00 · Thu Hà · https://meet.google.com/ · Hoàn thành" [ref=e410] [cursor=pointer]:
+                        - generic "Đức Minh · 16:00–17:00 · Thu Hà · https://meet.google.com/ · Hoàn thành" [ref=e412]:
+                          - generic [ref=e413]:
+                            - generic [ref=e414]: Đức Minh
+                            - img "Hoàn thành" [ref=e415]
+                          - generic [ref=e417]: 16:00–17:00
+                          - generic [ref=e418]: Thu Hà
+                          - generic [ref=e419]: https://meet.google.com/
+                - gridcell [ref=e424]:
+                  - generic [ref=e425]:
+                    - generic:
+                      - generic "Minh An · 08:00–09:00 · Hoàng Linh · https://meet.google.com/ · Hoàn thành" [ref=e427] [cursor=pointer]:
+                        - generic "Minh An · 08:00–09:00 · Hoàng Linh · https://meet.google.com/ · Hoàn thành" [ref=e429]:
+                          - generic [ref=e430]:
+                            - generic [ref=e431]: Minh An
+                            - img "Hoàn thành" [ref=e432]
+                          - generic [ref=e434]: 08:00–09:00
+                          - generic [ref=e435]: Hoàng Linh
+                          - generic [ref=e436]: https://meet.google.com/
+                      - generic "Khánh Chi · 10:00–11:00 · Minh Khang · Phòng 2 · Gánh Xiếc · Hoàn thành" [ref=e441] [cursor=pointer]:
+                        - generic "Khánh Chi · 10:00–11:00 · Minh Khang · Phòng 2 · Gánh Xiếc · Hoàn thành" [ref=e443]:
+                          - generic [ref=e444]:
+                            - generic [ref=e445]: Khánh Chi
+                            - img "Hoàn thành" [ref=e446]
+                          - generic [ref=e448]: 10:00–11:00
+                          - generic [ref=e449]: Minh Khang
+                          - generic [ref=e450]: Phòng 2 · Gánh Xiếc
+                      - generic "Tuệ Lâm · 14:00–15:00 · Hoàng Linh · Phòng 3 · Gánh Xiếc · Hoàn thành" [ref=e455] [cursor=pointer]:
+                        - generic "Tuệ Lâm · 14:00–15:00 · Hoàng Linh · Phòng 3 · Gánh Xiếc · Hoàn thành" [ref=e457]:
+                          - generic [ref=e458]:
+                            - generic [ref=e459]: Tuệ Lâm
+                            - img "Hoàn thành" [ref=e460]
+                          - generic [ref=e462]: 14:00–15:00
+                          - generic [ref=e463]: Hoàng Linh
+                          - generic [ref=e464]: Phòng 3 · Gánh Xiếc
+                      - generic "Hà My · 16:00–17:00 · Minh Khang · https://meet.google.com/ · Hoàn thành" [ref=e469] [cursor=pointer]:
+                        - generic "Hà My · 16:00–17:00 · Minh Khang · https://meet.google.com/ · Hoàn thành" [ref=e471]:
+                          - generic [ref=e472]:
+                            - generic [ref=e473]: Hà My
+                            - img "Hoàn thành" [ref=e474]
+                          - generic [ref=e476]: 16:00–17:00
+                          - generic [ref=e477]: Minh Khang
+                          - generic [ref=e478]: https://meet.google.com/
+                - gridcell [ref=e483]:
+                  - generic [ref=e484]:
+                    - generic:
+                      - generic "Bảo Nam · 08:00–09:00 · Thu Hà · https://meet.google.com/ · Hoàn thành" [ref=e486] [cursor=pointer]:
+                        - generic "Bảo Nam · 08:00–09:00 · Thu Hà · https://meet.google.com/ · Hoàn thành" [ref=e488]:
+                          - generic [ref=e489]:
+                            - generic [ref=e490]: Bảo Nam
+                            - img "Hoàn thành" [ref=e491]
+                          - generic [ref=e493]: 08:00–09:00
+                          - generic [ref=e494]: Thu Hà
+                          - generic [ref=e495]: https://meet.google.com/
+                      - generic "Gia Huy · 10:00–11:00 · Mai Anh · Phòng 2 · Gánh Xiếc · Hoàn thành" [ref=e500] [cursor=pointer]:
+                        - generic "Gia Huy · 10:00–11:00 · Mai Anh · Phòng 2 · Gánh Xiếc · Hoàn thành" [ref=e502]:
+                          - generic [ref=e503]:
+                            - generic [ref=e504]: Gia Huy
+                            - img "Hoàn thành" [ref=e505]
+                          - generic [ref=e507]: 10:00–11:00
+                          - generic [ref=e508]: Mai Anh
+                          - generic [ref=e509]: Phòng 2 · Gánh Xiếc
+                      - generic "Đức Minh · 14:00–15:00 · Thu Hà · Phòng 3 · Gánh Xiếc · Hoàn thành" [ref=e514] [cursor=pointer]:
+                        - generic "Đức Minh · 14:00–15:00 · Thu Hà · Phòng 3 · Gánh Xiếc · Hoàn thành" [ref=e516]:
+                          - generic [ref=e517]:
+                            - generic [ref=e518]: Đức Minh
+                            - img "Hoàn thành" [ref=e519]
+                          - generic [ref=e521]: 14:00–15:00
+                          - generic [ref=e522]: Thu Hà
+                          - generic [ref=e523]: Phòng 3 · Gánh Xiếc
+                      - generic "An Nhiên · 16:00–17:00 · Mai Anh · https://meet.google.com/ · Hoàn thành" [ref=e528] [cursor=pointer]:
+                        - generic "An Nhiên · 16:00–17:00 · Mai Anh · https://meet.google.com/ · Hoàn thành" [ref=e530]:
+                          - generic [ref=e531]:
+                            - generic [ref=e532]: An Nhiên
+                            - img "Hoàn thành" [ref=e533]
+                          - generic [ref=e535]: 16:00–17:00
+                          - generic [ref=e536]: Mai Anh
+                          - generic [ref=e537]: https://meet.google.com/
+                - gridcell [ref=e542]:
+                  - generic [ref=e543]:
+                    - generic:
+                      - generic "Khánh Chi · 08:00–09:00 · Minh Khang · https://meet.google.com/ · Hoàn thành" [ref=e545] [cursor=pointer]:
+                        - generic "Khánh Chi · 08:00–09:00 · Minh Khang · https://meet.google.com/ · Hoàn thành" [ref=e547]:
+                          - generic [ref=e548]:
+                            - generic [ref=e549]: Khánh Chi
+                            - img "Hoàn thành" [ref=e550]
+                          - generic [ref=e552]: 08:00–09:00
+                          - generic [ref=e553]: Minh Khang
+                          - generic [ref=e554]: https://meet.google.com/
+                      - generic "Tuệ Lâm · 10:00–11:00 · Hoàng Linh · Phòng 2 · Gánh Xiếc · Hoàn thành" [ref=e559] [cursor=pointer]:
+                        - generic "Tuệ Lâm · 10:00–11:00 · Hoàng Linh · Phòng 2 · Gánh Xiếc · Hoàn thành" [ref=e561]:
+                          - generic [ref=e562]:
+                            - generic [ref=e563]: Tuệ Lâm
+                            - img "Hoàn thành" [ref=e564]
+                          - generic [ref=e566]: 10:00–11:00
+                          - generic [ref=e567]: Hoàng Linh
+                          - generic [ref=e568]: Phòng 2 · Gánh Xiếc
+                      - generic "Hà My · 14:00–15:00 · Minh Khang · Phòng 3 · Gánh Xiếc · Hoàn thành" [ref=e573] [cursor=pointer]:
+                        - generic "Hà My · 14:00–15:00 · Minh Khang · Phòng 3 · Gánh Xiếc · Hoàn thành" [ref=e575]:
+                          - generic [ref=e576]:
+                            - generic [ref=e577]: Hà My
+                            - img "Hoàn thành" [ref=e578]
+                          - generic [ref=e580]: 14:00–15:00
+                          - generic [ref=e581]: Minh Khang
+                          - generic [ref=e582]: Phòng 3 · Gánh Xiếc
+                      - generic "Minh An · 16:00–17:00 · Hoàng Linh · https://meet.google.com/ · Hoàn thành" [ref=e587] [cursor=pointer]:
+                        - generic "Minh An · 16:00–17:00 · Hoàng Linh · https://meet.google.com/ · Hoàn thành" [ref=e589]:
+                          - generic [ref=e590]:
+                            - generic [ref=e591]: Minh An
+                            - img "Hoàn thành" [ref=e592]
+                          - generic [ref=e594]: 16:00–17:00
+                          - generic [ref=e595]: Hoàng Linh
+                          - generic [ref=e596]: https://meet.google.com/
+                - gridcell [ref=e601]:
+                  - generic [ref=e602]:
+                    - generic:
+                      - generic "Gia Huy · 08:00–09:00 · Mai Anh · https://meet.google.com/ · Hoàn thành" [ref=e604] [cursor=pointer]:
+                        - generic "Gia Huy · 08:00–09:00 · Mai Anh · https://meet.google.com/ · Hoàn thành" [ref=e606]:
+                          - generic [ref=e607]:
+                            - generic [ref=e608]: Gia Huy
+                            - img "Hoàn thành" [ref=e609]
+                          - generic [ref=e611]: 08:00–09:00
+                          - generic [ref=e612]: Mai Anh
+                          - generic [ref=e613]: https://meet.google.com/
+                      - generic "Đức Minh · 10:00–11:00 · Thu Hà · Phòng 2 · Gánh Xiếc · Hoàn thành" [ref=e618] [cursor=pointer]:
+                        - generic "Đức Minh · 10:00–11:00 · Thu Hà · Phòng 2 · Gánh Xiếc · Hoàn thành" [ref=e620]:
+                          - generic [ref=e621]:
+                            - generic [ref=e622]: Đức Minh
+                            - img "Hoàn thành" [ref=e623]
+                          - generic [ref=e625]: 10:00–11:00
+                          - generic [ref=e626]: Thu Hà
+                          - generic [ref=e627]: Phòng 2 · Gánh Xiếc
+                      - generic "An Nhiên · 14:00–15:00 · Mai Anh · Phòng 3 · Gánh Xiếc · Hoàn thành" [ref=e632] [cursor=pointer]:
+                        - generic "An Nhiên · 14:00–15:00 · Mai Anh · Phòng 3 · Gánh Xiếc · Hoàn thành" [ref=e634]:
+                          - generic [ref=e635]:
+                            - generic [ref=e636]: An Nhiên
+                            - img "Hoàn thành" [ref=e637]
+                          - generic [ref=e639]: 14:00–15:00
+                          - generic [ref=e640]: Mai Anh
+                          - generic [ref=e641]: Phòng 3 · Gánh Xiếc
+                      - generic "Bảo Nam · 16:00–17:00 · Thu Hà · https://meet.google.com/ · Hoàn thành" [ref=e646] [cursor=pointer]:
+                        - generic "Bảo Nam · 16:00–17:00 · Thu Hà · https://meet.google.com/ · Hoàn thành" [ref=e648]:
+                          - generic [ref=e649]:
+                            - generic [ref=e650]: Bảo Nam
+                            - img "Hoàn thành" [ref=e651]
+                          - generic [ref=e653]: 16:00–17:00
+                          - generic [ref=e654]: Thu Hà
+                          - generic [ref=e655]: https://meet.google.com/
+                - gridcell [ref=e660]:
+                  - generic [ref=e661]:
+                    - generic:
+                      - generic "Tuệ Lâm · 08:00–09:00 · Hoàng Linh · https://meet.google.com/ · Hoàn thành" [ref=e663] [cursor=pointer]:
+                        - generic "Tuệ Lâm · 08:00–09:00 · Hoàng Linh · https://meet.google.com/ · Hoàn thành" [ref=e665]:
+                          - generic [ref=e666]:
+                            - generic [ref=e667]: Tuệ Lâm
+                            - img "Hoàn thành" [ref=e668]
+                          - generic [ref=e670]: 08:00–09:00
+                          - generic [ref=e671]: Hoàng Linh
+                          - generic [ref=e672]: https://meet.google.com/
+                      - generic "Hà My · 10:00–11:00 · Minh Khang · Phòng 2 · Gánh Xiếc · Hoàn thành" [ref=e677] [cursor=pointer]:
+                        - generic "Hà My · 10:00–11:00 · Minh Khang · Phòng 2 · Gánh Xiếc · Hoàn thành" [ref=e679]:
+                          - generic [ref=e680]:
+                            - generic [ref=e681]: Hà My
+                            - img "Hoàn thành" [ref=e682]
+                          - generic [ref=e684]: 10:00–11:00
+                          - generic [ref=e685]: Minh Khang
+                          - generic [ref=e686]: Phòng 2 · Gánh Xiếc
+                      - generic "Minh An · 14:00–15:00 · Hoàng Linh · Phòng 3 · Gánh Xiếc · Hoàn thành" [ref=e691] [cursor=pointer]:
+                        - generic "Minh An · 14:00–15:00 · Hoàng Linh · Phòng 3 · Gánh Xiếc · Hoàn thành" [ref=e693]:
+                          - generic [ref=e694]:
+                            - generic [ref=e695]: Minh An
+                            - img "Hoàn thành" [ref=e696]
+                          - generic [ref=e698]: 14:00–15:00
+                          - generic [ref=e699]: Hoàng Linh
+                          - generic [ref=e700]: Phòng 3 · Gánh Xiếc
+                      - generic "Khánh Chi · 16:00–17:00 · Minh Khang · https://meet.google.com/ · Hoàn thành" [ref=e705] [cursor=pointer]:
+                        - generic "Khánh Chi · 16:00–17:00 · Minh Khang · https://meet.google.com/ · Hoàn thành" [ref=e707]:
+                          - generic [ref=e708]:
+                            - generic [ref=e709]: Khánh Chi
+                            - img "Hoàn thành" [ref=e710]
+                          - generic [ref=e712]: 16:00–17:00
+                          - generic [ref=e713]: Minh Khang
+                          - generic [ref=e714]: https://meet.google.com/
+                - gridcell [ref=e719]
+        - generic "Thống kê giờ trong khoảng đang xem" [ref=e722]:
+          - generic [ref=e723]:
+            - generic [ref=e724]:
+              - text: Tổng giờ làm
+              - strong [ref=e725]: 24 giờ
+            - generic [ref=e726]:
+              - text: Tư vấn
+              - strong [ref=e727]: 0 giờ
+            - generic [ref=e728]:
+              - text: Trị liệu
+              - strong [ref=e729]: 0 giờ
+            - generic [ref=e730]:
+              - text: Khác
+              - strong [ref=e731]: 24 giờ
+            - generic [ref=e732]:
+              - text: Trống
+              - strong [ref=e733]: 100 giờ
+              - text: · Vượt 4 giờ
+          - button "Chi tiết giờ làm" [ref=e734] [cursor=pointer]
+        - paragraph [ref=e735]: Có 24 giờ cũ chưa phân loại trong mục Khác.
+        - group [ref=e736]:
+          - generic "Chú thích màu & trạng thái" [ref=e737] [cursor=pointer]

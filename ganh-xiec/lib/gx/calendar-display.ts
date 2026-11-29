@@ -1,3 +1,4 @@
+import { participantIds,timeText } from './domain.ts';
 import type { Lesson } from './types';
 
 export function calendarColors(color?: string) {
@@ -26,4 +27,15 @@ export function calendarTitle(lesson: Lesson, names: CalendarNames, fallback: st
  if (lesson.student_id) return names.students.get(lesson.student_id) || 'Học sinh';
  if (lesson.teacher_ids?.length) return lesson.teacher_ids.map(id => names.teachers.get(id) || 'Giáo viên').join(', ');
  return fallback;
+}
+
+export function calendarCardText(lesson:Lesson,names:CalendarNames,fallback:string){
+ const people=participantIds(lesson).map(id=>names.employees.get(id)||'Nhân sự').join(', ');
+ if(lesson.work_kind==='leave')return {heading:people,time:''};
+ const heading=lesson.work_kind==='meeting'?people:`${calendarTitle(lesson,names,fallback)} - ${names.employees.get(lesson.employee_id)||'Nhân sự'}`;
+ return {heading,time:lesson.all_day?'Cả ngày':`${timeText(lesson.starts_at)}–${timeText(lesson.ends_at)}`};
+}
+// FullCalendar is rendered in UTC with Vietnam wall-clock values, not UTC instants.
+export function calendarSelection(start:string,end:string,allDay:boolean):Pick<Lesson,'starts_at'|'ends_at'>{
+ return {starts_at:allDay?start.slice(0,10)+'T08:00:00+07:00':start.slice(0,16)+':00+07:00',ends_at:allDay?start.slice(0,10)+'T09:00:00+07:00':end.slice(0,16)+':00+07:00'};
 }

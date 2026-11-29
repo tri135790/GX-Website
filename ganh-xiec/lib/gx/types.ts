@@ -1,7 +1,7 @@
 export type Role = 'admin' | 'employee' | 'parents';
 export type Status = 'scheduled' | 'completed' | 'cancelled' | 'absent';
 export type Base = { id: string; version: number };
-export type Employee = Base & { name: string; email: string; phone: string; address?: string; current_role?: string; notes?: string; specialty: string; color: string; active: boolean };
+export type Employee = Base & { name: string; short_name?: string; email: string; phone: string; address?: string; current_role?: string; notes?: string; specialty: string; color: string; active: boolean };
 export type Student = Base & { name: string; father_name?: string; mother_name?: string; contact_phone?: string; contact_email?: string; address?: string; diagnosis?: string; short_name?: string; service_modes?: ('online'|'offline')[]; birth_date: string; start_date: string; notes: string; active: boolean };
 export type Teacher = Base & {name:string;short_name:string;phone:string;email:string;address:string;start_date:string;employee_id:string;notes:string;active:boolean;deleted_at?:string|null};
 export type TeacherGoal = Omit<Goal,'student_id'> & {teacher_id:string};

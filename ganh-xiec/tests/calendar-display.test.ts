@@ -24,3 +24,16 @@ test('calendar wall time uses Vietnam dates across UTC midnight and exclusive al
  assert.equal(addDays(localDate(lesson.ends_at),-1),'2027-01-01');
  assert.equal(inRange(lesson,'2027-01-02','2027-01-03'),false);
 });
+
+import {calendarCardText,calendarSelection} from '../lib/gx/calendar-display.ts';
+test('cards contain only the agreed lines for normal, leave and grouped meetings',()=>{
+ const lesson={...base,student_id:'s',starts_at:'2026-11-02T09:00:00+07:00',ends_at:'2026-11-02T10:30:00+07:00',location:'Hidden room',bm:true};
+ assert.deepEqual(calendarCardText(lesson,names,'Trị liệu'),{heading:'MIU - Mai Anh',time:'09:00–10:30'});
+ assert.deepEqual(calendarCardText({...lesson,work_kind:'leave'},names,'Vắng'),{heading:'Mai Anh',time:''});
+ assert.deepEqual(calendarCardText({...lesson,work_kind:'meeting',support_employee_ids:['e','unknown']},names,'Họp'),{heading:'Mai Anh, Nhân sự',time:'09:00–10:30'});
+ assert.equal(calendarCardText({...lesson,student_id:'',teacher_ids:['t']},names,'Tư vấn').heading,'Cô An - Mai Anh');
+});
+test('selected wall-clock interval and all-day defaults reach the form unchanged',()=>{
+ assert.deepEqual(calendarSelection('2026-11-29T09:00:00Z','2026-11-29T10:30:00Z',false),{starts_at:'2026-11-29T09:00:00+07:00',ends_at:'2026-11-29T10:30:00+07:00'});
+ assert.deepEqual(calendarSelection('2026-12-31','2027-01-01',true),{starts_at:'2026-12-31T08:00:00+07:00',ends_at:'2026-12-31T09:00:00+07:00'});
+});

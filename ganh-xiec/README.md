@@ -59,3 +59,5 @@ Bản đầu tải toàn bộ dữ liệu admin theo từng trang 1.000 hàng; p
 Trang Employee và hướng dẫn cập nhật database: [docs/EMPLOYEE.md](docs/EMPLOYEE.md).
 
 Cập nhật hồ sơ học sinh và đánh giá: [docs/MIGRATION-011.md](docs/MIGRATION-011.md). Áp dụng migration 011 trước frontend mới.
+
+Cập nhật quyền đọc nhân sự, hồ sơ giáo viên và lịch tuần: [migration 012](docs/MIGRATION-012.md). Áp dụng 012 sau 011 trước frontend tương ứng.
