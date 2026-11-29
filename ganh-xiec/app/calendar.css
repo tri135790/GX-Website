@@ -257,7 +257,7 @@
 .calendar-workspace .calendar-week-grid .fc-daygrid-day-frame { min-height:20px; }
 .calendar-workspace .calendar-week-grid .fc-daygrid-day-events { min-height:0; margin:0; }
 .calendar-workspace .calendar-week-grid .fc-timegrid-divider { padding:1px; }
-.calendar-workspace .calendar-week-grid .fc .fc-timegrid-event .calendar-event { padding:1px 3px; gap:0; justify-content:space-between; }
+.calendar-workspace .calendar-week-grid .fc .fc-timegrid-event .calendar-event { padding:1px 3px; gap:1px; justify-content:center; }
 .calendar-workspace .calendar-week-grid .fc .fc-timegrid-event .calendar-event-summary,
 .calendar-workspace .calendar-week-grid .fc .fc-timegrid-event .calendar-event-time { font-size:11px; line-height:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .calendar-workspace .calendar-week-grid .fc .fc-timegrid-event .calendar-event-heading { min-height:13px; }
