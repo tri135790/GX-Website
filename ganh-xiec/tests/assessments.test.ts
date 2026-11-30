@@ -18,19 +18,21 @@ test('ATEC and Stress section counts, choice direction and exact bounds',()=>{
  assert.deepEqual(assessmentDefinitions.atec.map(s=>s.options.map(o=>o.value)),[[2,1,0],[0,1,2],[2,1,0],[0,1,2,3]]);
  assert.deepEqual(assessmentDefinitions.stress[0].options.map(o=>o.label),['Không đúng','Ít đúng','Thỉnh thoảng','Thường xuyên','Rất đúng']);
 });
-const attempt=(kind:'atec'|'stress',parent_id:string,submitted_at:string)=>({kind,parent_id,submitted_at} as Assessment);
-test('first deadline, exact 56 day boundary and individual parent Stress clocks',()=>{
+const attempt=(kind:'atec'|'stress',parent_id:string|null,submitted_at:string)=>({kind,parent_id,submitted_at} as Assessment);
+test('first deadline and exact 56 day boundary use the latest family-wide result',()=>{
  const start='2026-01-01',first=Date.parse(start+'T00:00:00+07:00');
- assert.equal(assessmentDue('atec',start,[],undefined,first-1).overdue,false);
- assert.equal(assessmentDue('atec',start,[],undefined,first).overdue,true);
+ assert.equal(assessmentDue('atec',start,[],first-1).overdue,false);
+ assert.equal(assessmentDue('atec',start,[],first).overdue,true);
  assert.equal(assessmentDue('atec','',[]).due,null);
  const history=[attempt('atec','p1','2026-03-01T05:00:00Z'),attempt('stress','p1','2026-04-01T05:00:00Z'),attempt('stress','p2','2026-05-01T05:00:00Z')];
  const deadline=Date.parse(history[0].submitted_at)+56*86400000;
- assert.equal(assessmentDue('atec',start,history,'p2',deadline-1).overdue,false);
- assert.equal(assessmentDue('atec',start,history,'p2',deadline).overdue,true);
- assert.equal(assessmentDue('stress',start,history,'p1').latest?.parent_id,'p1');
- assert.equal(assessmentDue('stress',start,history,'p2').latest?.parent_id,'p2');
- assert.equal(assessmentDue('stress',start,history,'p3').due,first);
+ assert.equal(assessmentDue('atec',start,history,deadline-1).overdue,false);
+ assert.equal(assessmentDue('atec',start,history,deadline).overdue,true);
+ assert.equal(assessmentDue('stress',start,history).latest?.parent_id,'p2');
+ assert.equal(assessmentDue('stress',start,history).due,Date.parse('2026-05-01T05:00:00Z')+56*86400000);
+ history.push(attempt('stress',null,'2026-06-01T05:00:00Z'));
+ assert.equal(assessmentDue('stress',start,history).latest?.parent_id,null);
+ assert.equal(assessmentDue('stress',start,history).due,Date.parse('2026-06-01T05:00:00Z')+56*86400000);
  history.push(attempt('atec','p2','2026-03-10T05:00:00Z'));
  assert.equal(assessmentDue('atec',start,history).due,Date.parse('2026-03-10T05:00:00Z')+56*86400000);
 });

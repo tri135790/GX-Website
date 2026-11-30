@@ -26,6 +26,8 @@ const room=(await db.query('select id from public.work_locations where active li
 const lesson=id(),mixed=id(),therapy=id();
 await save([[lesson,'consultation',8],[mixed,'consultation_therapy',10],[therapy,'therapy',12]].map(([lid,kind,h])=>change('lessons',{id:lid,student_id:student,employee_id:employee,work_kind:kind,starts_at:`2026-11-02T${String(h).padStart(2,'0')}:00:00+07:00`,ends_at:`2026-11-02T${String(h+1).padStart(2,'0')}:00:00+07:00`,location_id:room,mode:'offline',location:'Room',content:'VISIBLE_CONTENT',note:'VISIBLE_NOTE',report_content:'SECRET_WORK_DRAFT',...(kind==='consultation_therapy'?{participant_roles:{[employee]:'consultation'}}:{})})));
 await db.exec('reset role');await db.exec(await readFile(new URL('011_student_profiles.sql',dir),'utf8'));
+await db.exec(await readFile(new URL('012_staff_directory_calendar.sql',dir),'utf8'));
+await db.exec(await readFile(new URL('013_staff_assessment_submissions.sql',dir),'utf8'));
 const profile=async sid=>(await db.query('select public.student_profile($1) value',[sid])).rows[0].value;
 const report=(kind,record)=>db.query('select public.save_student_report($1,$2::jsonb)',[kind,JSON.stringify(record)]);
 const submit=async(uid,sid,kind,answers,version=1)=>(await db.query('select to_jsonb(public.submit_student_assessment($1,$2,$3,$4,$5::jsonb)) value',[uid,sid,kind,version,JSON.stringify(answers)])).rows[0].value;
@@ -39,7 +41,7 @@ await login(staff);await report('note',base);await assert.rejects(()=>report('no
 await assert.rejects(()=>report('note',{...base,week_start:'2026-11-24'}));await assert.rejects(()=>report('note',{...base,updated_by:admin}));await assert.rejects(()=>report('note',{...base,week_start:'2026-11-30',content:' '}));
 const r={student_id:student,lesson_id:lesson,version:0,general:'Consultation summary',theory:'Theory',practice:'Practice',gratitude:'Thanks',participants:'Mother'};
 await report('consultation',r);await assert.rejects(()=>report('consultation',r));await report('consultation',{...r,version:1,general:'Edited'});await report('consultation',{...r,lesson_id:mixed});await assert.rejects(()=>report('consultation',{...r,lesson_id:therapy}));await assert.rejects(()=>report('consultation',{...r,student_id:otherStudent}));
-await login(otherStaff);for(const t of ['student_weekly_notes','consultation_reports'])assert.equal((await db.query(`select * from public.${t}`)).rows.length,0);await assert.rejects(()=>profile(student));await assert.rejects(()=>report('note',{...base,version:2}));
+await login(otherStaff);for(const t of ['student_weekly_notes','consultation_reports'])assert.ok((await db.query(`select * from public.${t}`)).rows.length>0);assert.equal((await profile(student)).notes.length,1);await assert.rejects(()=>report('note',{...base,version:2}));
 await login(user);p=await profile(student);assert.equal(p.notes[0].content,'Updated');assert.equal(p.reports.length,2);assert.equal((await db.query('select * from public.consultation_reports')).rows.length,2);
 console.log('PASS complete profile projection, legacy privacy, shared notes/reports, staff scope, optimistic versions');
 const attempt=id(),minAtec=[...Array(14).fill(2),...Array(20).fill(0),...Array(18).fill(2),...Array(25).fill(0)];
@@ -52,11 +54,13 @@ assert.deepEqual((await submit(id(),student,'stress',Array(30).fill(4))).section
 for(const answers of [[],Array(29).fill(1),Array(31).fill(1),Array(30).fill(-1),Array(30).fill(5),Array(30).fill('1'),Array(30).fill(1.5),Array(30).fill(null),{}])await assert.rejects(()=>submit(id(),student,'stress',answers));
 await assert.rejects(()=>submit(id(),student,'stress',Array(30).fill(1),2));await assert.rejects(()=>submit(id(),otherStudent,'stress',Array(30).fill(1)));
 await assert.rejects(()=>db.exec("update public.student_assessments set total_score=0"));await assert.rejects(()=>db.exec('delete from public.student_assessments'));
-await login(staff);await assert.rejects(()=>submit(id(),student,'atec',minAtec));assert.equal((await profile(student)).assessments.length,4);
-await login(user2);await assert.rejects(()=>submit(attempt,student,'atec',minAtec));await submit(id(),student,'stress',Array(30).fill(2));p=await profile(student);assert.equal(p.assessments.length,5);assert.equal(new Set(p.assessments.filter(a=>a.kind==='stress').map(a=>a.parent_id)).size,2);
+await login(staff);const staffStress=await submit(id(),student,'stress',Array(30).fill(2));assert.equal(staffStress.parent_id,null);assert.equal(staffStress.submitted_by,staff);assert.deepEqual(await submit(staffStress.id,student,'stress',Array(30).fill(2)),staffStress);assert.equal((await profile(student)).assessments.length,5);
+await login(otherStaff);await assert.rejects(()=>submit(id(),student,'atec',minAtec));
+await login(user2);await assert.rejects(()=>submit(attempt,student,'atec',minAtec));await submit(id(),student,'stress',Array(30).fill(2));p=await profile(student);assert.equal(p.assessments.length,6);assert.equal(new Set(p.assessments.filter(a=>a.kind==='stress').map(a=>a.parent_id)).size,3);
 await login(user3);assert.equal((await db.query('select * from public.student_assessments')).rows.length,0);await assert.rejects(()=>profile(student));
 console.log('PASS server scoring, immutable results, exact validation, cross-family isolation and idempotency');
-await login(admin);p=await profile(student);assert.ok(JSON.stringify(p).includes('SECRET_OLD_DRAFT'));assert.ok(!JSON.stringify(p).includes('SECRET_WORK_DRAFT'));
+await login(admin);p=await profile(student);assert.ok(JSON.stringify(p).includes('SECRET_OLD_DRAFT'));assert.ok(JSON.stringify(p).includes('SECRET_WORK_DRAFT'));
+const adminAssessment=await submit(id(),otherStudent,'atec',minAtec);assert.equal(adminAssessment.parent_id,null);assert.equal(adminAssessment.submitted_by,admin);
 const version=p.lessons.find(l=>l.id===lesson).version;
 await assert.rejects(()=>save([change('lessons',{id:lesson,version,student_id:otherStudent,employee_id:otherEmployee})]));await assert.rejects(()=>save([change('lessons',{id:lesson,version,work_kind:'therapy'})]));
 await db.exec('reset role');await assert.rejects(()=>db.query('delete from public.lessons where id=$1',[lesson]));await login(admin);
