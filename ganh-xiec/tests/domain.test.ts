@@ -67,19 +67,22 @@ test('combined roles count each employee once and student service categories wit
 
 import {calendarTotals,excludesWorkHours,workforceEmployees} from '../lib/gx/domain.ts';
 import type {Employee} from '../lib/gx/types.ts';
-const staff=[{id:'hd',name:'HD',active:true},{id:'hoa',name:'Lê Thị Phương Hoa',active:true},{id:'e1',name:'Other',active:true}] as Employee[];
+const staff=[{id:'hd',name:'HD',active:true},{id:'hoa',name:'Lê Thị Phương Hoa',active:true},{id:'dung',name:'Nguyễn Ngọc Hạnh Dung',active:true},{id:'e1',name:'Other',active:true}] as Employee[];
 test('workforce exceptions preserve service minutes, single-count shared work and exact names',()=>{
  const consultation={...l,id:'c',employee_id:'hd',work_kind:'consultation' as const,status:'completed' as const,actual_minutes:60};
  const therapy={...consultation,id:'t',employee_id:'hoa',work_kind:'therapy' as const};
+ const extraConsultation={...consultation,id:'d',employee_id:'dung'};
  const mixed={...consultation,id:'m',work_kind:'consultation_therapy' as const,support_employee_ids:['e1'],participant_roles:{hd:'consultation' as const,e1:'therapy' as const}};
  const excludedMeeting={...consultation,id:'h',student_id:'',work_kind:'meeting' as const,support_employee_ids:['hoa']};
- const lessons=[consultation,therapy,mixed,excludedMeeting];
- const sum=calendarTotals(lessons,staff);assert.equal(sum.actual,60);assert.equal(sum.consultation,120);assert.equal(sum.therapy,120);assert.equal(sum.other,60);
+ const lessons=[consultation,therapy,extraConsultation,mixed,excludedMeeting];
+ const sum=calendarTotals(lessons,staff);assert.equal(sum.actual,60);assert.equal(sum.consultation,180);assert.equal(sum.therapy,120);assert.equal(sum.other,60);
  assert.equal(calendarTotals(lessons,staff,'hd').actual,0);assert.equal(calendarTotals(lessons,staff,'hd').consultation,120);
+ assert.equal(calendarTotals(lessons,staff,'dung').actual,0);assert.equal(calendarTotals(lessons,staff,'dung').consultation,60);
  assert.equal(calendarTotals(lessons,staff,'e1').actual,60);assert.equal(calendarTotals(lessons,staff,'e1').consultation,0);assert.equal(calendarTotals(lessons,staff,'e1').therapy,60);
- assert.deepEqual(workforceEmployees(staff).map(e=>e.id),['e1']);assert.deepEqual(workforceEmployees(staff,'hoa'),[]);
+ assert.deepEqual(workforceEmployees(staff).map(e=>e.id),['e1']);assert.deepEqual(workforceEmployees(staff,'hoa'),[]);assert.deepEqual(workforceEmployees(staff,'dung'),[]);
  assert.equal(workUtilization(lessons,'2026-11-02','2026-11-03',workforceEmployees(staff).map(e=>e.id)).free,300);
- for(const name of ['hd','HD ','Lê Thị Phương Hoa khác'])assert.equal(excludesWorkHours({name}),false);
+ assert.equal(excludesWorkHours({name:'Nguyễn Ngọc Hạnh Dung'}),true);
+ for(const name of ['hd','HD ','Lê Thị Phương Hoa khác','Nguyễn Ngọc Hạnh Dung '])assert.equal(excludesWorkHours({name}),false);
  for(const status of ['cancelled','scheduled'] as const)assert.equal(calendarTotals([{...mixed,status}],staff).actual,0);
  assert.equal(calendarTotals([{...mixed,primary_pending:true}],staff).therapy,0);
 });

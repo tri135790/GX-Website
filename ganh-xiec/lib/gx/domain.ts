@@ -38,7 +38,7 @@ export function workUtilization(list:Lesson[],start:string,end:string,employeeId
 
 // These exceptions affect workforce totals/capacity only, never service totals.
 export function excludesWorkHours(employee:Pick<Employee,'name'>){
- return employee.name==='HD'||employee.name==='Lê Thị Phương Hoa';
+ return employee.name==='HD'||employee.name==='Lê Thị Phương Hoa'||employee.name==='Nguyễn Ngọc Hạnh Dung';
 }
 export function workforceEmployees(employees:Employee[],employeeId=''){
  return employees.filter(e=>!excludesWorkHours(e)&&(!employeeId||e.id===employeeId));
