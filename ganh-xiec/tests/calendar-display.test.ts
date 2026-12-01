@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calendarColors,calendarTitle } from '../lib/gx/calendar-display.ts';
+import { calendarColors,calendarPreviewReportStatus,calendarTitle } from '../lib/gx/calendar-display.ts';
 import { workColors,workNames,type Lesson } from '../lib/gx/types.ts';
 const names={students:new Map([['s','MIU']]),teachers:new Map([['t','Cô An']]),employees:new Map([['e','Mai Anh']])};
 const base={student_id:'',employee_id:'e'} as Lesson;
@@ -36,4 +36,9 @@ test('cards contain only the agreed lines for normal, leave and grouped meetings
 test('selected wall-clock interval and all-day defaults reach the form unchanged',()=>{
  assert.deepEqual(calendarSelection('2026-11-29T09:00:00Z','2026-11-29T10:30:00Z',false),{starts_at:'2026-11-29T09:00:00+07:00',ends_at:'2026-11-29T10:30:00+07:00'});
  assert.deepEqual(calendarSelection('2026-12-31','2027-01-01',true),{starts_at:'2026-12-31T08:00:00+07:00',ends_at:'2026-12-31T09:00:00+07:00'});
+});
+test('hover preview reports submitted status only after completion',()=>{
+ assert.equal(calendarPreviewReportStatus({...base,status:'completed',report_status:'submitted',content:'Nội dung cũ'} as Lesson),'Đã nộp báo cáo');
+ assert.equal(calendarPreviewReportStatus({...base,status:'scheduled',report_status:'submitted',content:'Nội dung lịch'} as Lesson),'Nội dung lịch');
+ assert.equal(calendarPreviewReportStatus({...base,status:'completed',report_status:'draft',content:''} as Lesson),'Chưa có nội dung.');
 });

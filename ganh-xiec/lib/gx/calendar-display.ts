@@ -35,6 +35,10 @@ export function calendarCardText(lesson:Lesson,names:CalendarNames,fallback:stri
  const heading=lesson.work_kind==='meeting'?people:`${calendarTitle(lesson,names,fallback)} - ${names.employees.get(lesson.employee_id)||'Nhân sự'}`;
  return {heading,time:lesson.all_day?'Cả ngày':`${timeText(lesson.starts_at)}–${timeText(lesson.ends_at)}`};
 }
+export function calendarPreviewReportStatus(lesson:Lesson){
+ if(lesson.status==='completed'&&lesson.report_status==='submitted')return 'Đã nộp báo cáo';
+ return lesson.content||'Chưa có nội dung.';
+}
 // FullCalendar is rendered in UTC with Vietnam wall-clock values, not UTC instants.
 export function calendarSelection(start:string,end:string,allDay:boolean):Pick<Lesson,'starts_at'|'ends_at'>{
  return {starts_at:allDay?start.slice(0,10)+'T08:00:00+07:00':start.slice(0,16)+':00+07:00',ends_at:allDay?start.slice(0,10)+'T09:00:00+07:00':end.slice(0,16)+':00+07:00'};
