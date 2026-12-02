@@ -1,21 +1,29 @@
-import { useEffect, useState } from 'react';
-import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Lesson } from '@/lib/gx/types';
-import { Field } from './shared';
+import {useCallback,useEffect,useRef,useState} from 'react';
+import type {SupabaseClient} from '@supabase/supabase-js';
+import type {Lesson} from '@/lib/gx/types';
+import {consultationFields,type LessonReports,type RoleReport, type ReportContent} from '@/lib/gx/role-reports';
+import {consultationEligible} from '@/lib/gx/student-profile';
+import {Field} from './shared';
+import {ConsultationReportContent} from './consultation-report';
 
-export function WorkReport({lesson,client,onDone}:{lesson:Lesson;client:SupabaseClient;onDone:()=>Promise<void>}) {
- const [content,setContent]=useState(lesson.report_content||''),[busy,setBusy]=useState(false),[error,setError]=useState('');
- const consultation=lesson.work_kind==='consultation'||lesson.work_kind==='consultation_therapy';
- const fields=[['participants','Người tham gia bổ sung'],['general','Tình hình chung'],['theory','Tiến độ chương trình — Lý thuyết'],['practice','Tiến độ chương trình — Thực hành'],['gratitude','Ghi nhận biết ơn']] as const;
- const [draft,setDraft]=useState<Record<string,string>>({participants:'',general:'',theory:'',practice:'',gratitude:''});
- useEffect(()=>{if(!consultation||!lesson.student_id)return;void client.rpc('student_profile',{p_student:lesson.student_id}).then(({data,error})=>{if(error||!data?.reports)return;const report=data.reports.find((r:any)=>r.lesson_id===lesson.id);if(report)setDraft({participants:report.participants||'',general:report.general||'',theory:report.theory||'',practice:report.practice||'',gratitude:report.gratitude||''});});},[client,consultation,lesson.id,lesson.student_id]);
- async function act(action:string){setBusy(true);setError('');try{
-  if(consultation&&action!=='complete'){const {error:failure}=await client.rpc('save_lesson_consultation_report',{p_id:lesson.id,p_action:action,p_participants:draft.participants,p_general:draft.general,p_theory:draft.theory,p_practice:draft.practice,p_gratitude:draft.gratitude});if(failure)throw failure;}
-  else{const {error:failure}=await client.rpc('update_my_work',{p_id:lesson.id,p_version:lesson.version,p_action:action,p_content:content});if(failure)throw failure;}
-  await onDone();
- }catch(e:any){setError(e.message||'Không lưu được.');}finally{setBusy(false);}
- }
- return <section className="repeat-box"><h3>Báo cáo công việc</h3>{error&&<p className="error" role="alert">{error}</p>}<p>{lesson.report_status==='submitted'?'Đã nộp báo cáo':'Chưa nộp báo cáo'}</p>
- {consultation?fields.map(([key,label])=><Field key={key} label={label}><textarea required={key==='general'} maxLength={20000} value={draft[key]} onChange={e=>setDraft({...draft,[key]:e.target.value})}/></Field>):<Field label="Nội dung báo cáo"><textarea value={content} onChange={e=>setContent(e.target.value)}/></Field>}
- <div className="row"><button disabled={busy} className="btn" onClick={()=>void act('draft')}>Lưu nháp</button><button disabled={busy||(!consultation&&!content.trim())||(consultation&&!draft.general.trim())} className="btn primary" onClick={()=>void act('submit')}>Nộp báo cáo</button>{lesson.status==='scheduled'&&!lesson.primary_pending&&<button disabled={busy} className="btn" onClick={()=>{if(confirm('Xác nhận hoàn thành và cộng giờ làm cho bạn?'))void act('complete');}}>Xác nhận hoàn thành</button>}</div></section>;
+type Props={lesson:Lesson;client:SupabaseClient|null;employees?:{id:string;name:string}[];onDone:()=>Promise<void>;readOnly?:boolean};
+export function WorkReport({lesson,client,employees=[],onDone,readOnly=false}:Props){
+ const request=useRef(0);
+ const roles=JSON.stringify(lesson.participant_roles||{});
+ const [data,setData]=useState<LessonReports|null>(null),[error,setError]=useState('');
+ const load=useCallback(async()=>{const seq=++request.current;if(!client){setData({consultation:null,can_edit_consultation:false,therapy:(lesson.work_kind==='therapy'?[lesson.employee_id]:Object.entries(JSON.parse(roles) as Record<string,string>).filter(([,role])=>role==='therapy').map(([id])=>id)).map(employee_id=>({employee_id,can_edit:false,report:null}))});return;}
+ const {data:next,error:failure}=await client.rpc('lesson_reports',{p_lesson:lesson.id});if(seq!==request.current)return;if(failure){setError(failure.message);return;}setData(next);setError('');},[client,lesson.id,lesson.employee_id,lesson.work_kind,roles]);
+ useEffect(()=>{setData(null);setError('');void load();const refresh=()=>void load();window.addEventListener('gx-reports-changed',refresh);return()=>{++request.current;window.removeEventListener('gx-reports-changed',refresh);};},[load]);
+ const done=async()=>{await load();await onDone();window.dispatchEvent(new Event('gx-reports-changed'));};
+ return <section className="repeat-box" aria-label="Báo cáo theo vai trò">{error&&<p className="error" role="alert">{error} <button className="btn" onClick={()=>void load()}>Tải lại</button></p>}{!data&&!error&&<p role="status">Đang tải báo cáo…</p>}{data&&<>
+ {consultationEligible(lesson)&&<ReportBlock key={lesson.id+':consultation'} title="Báo cáo tư vấn" lesson={lesson} report={data.consultation} role="consultation" canEdit={!readOnly&&data.can_edit_consultation&&!error} client={client} onDone={done}/>}
+ {data.therapy.map(item=><ReportBlock key={lesson.id+':'+item.employee_id} title={`Báo cáo trị liệu · ${employees.find(e=>e.id===item.employee_id)?.name||'Nhân sự'}`} lesson={lesson} report={item.report} employeeId={item.employee_id} role="therapy" canEdit={!readOnly&&item.can_edit&&!error} client={client} onDone={done}/>)}</>}</section>;
+}
+function ReportBlock({title,lesson,report,employeeId,role,canEdit,client,onDone}:{title:string;lesson:Lesson;report:RoleReport|null;employeeId?:string;role:'consultation'|'therapy';canEdit:boolean;client:SupabaseClient|null;onDone:()=>Promise<void>}){
+ const fields=role==='consultation'?consultationFields:[['content','Nội dung báo cáo']] as const;
+ const [dirty,setDirty]=useState(false),[expectedVersion,setExpectedVersion]=useState(report?.version||0);
+ const [draft,setDraft]=useState<ReportContent>(()=>Object.fromEntries(fields.map(([key])=>[key,String(report?.[key]||'')]))),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ useEffect(()=>{if(!dirty){setDraft(Object.fromEntries((role==='consultation'?consultationFields:[['content','Nội dung báo cáo']]).map(([key])=>[key,String(report?.[key as keyof RoleReport]||'')])));setExpectedVersion(report?.version||0);}},[report,role,dirty]);
+ async function save(action:'draft'|'submit'){if(!client)return;setBusy(true);setError('');try{const {error:failure}=await client.rpc('save_role_report',{p_lesson:lesson.id,p_role:role,p_employee:employeeId||null,p_version:expectedVersion,p_action:action,p_content:draft});if(failure)throw failure;await onDone();setDirty(false);}catch(e){setError(e instanceof Error?e.message:(e as {message?:string}).message||'Không lưu được báo cáo.');}finally{setBusy(false);}}
+ return <article><h3>{title}</h3><p>{report?.status==='submitted'?'Đã nộp báo cáo':report?'Bản nháp':'Chưa có báo cáo'}</p>{canEdit?<>{fields.map(([key,label])=><Field key={key} label={label}><textarea maxLength={20000} disabled={busy} value={draft[key]} onChange={e=>{setDirty(true);setDraft({...draft,[key]:e.target.value});}}/></Field>)}{role==='consultation'&&<p>Lưu thành công sẽ chia sẻ ngay với phụ huynh có quyền xem hồ sơ.</p>}<div className="row"><button type="button" disabled={busy} className="btn" onClick={()=>void save('draft')}>Lưu nháp</button><button type="button" disabled={busy||!draft[role==='consultation'?'general':'content']?.trim()} className="btn primary" onClick={()=>void save('submit')}>Nộp báo cáo</button></div></>:role==='consultation'?<ConsultationReportContent report={report}/>:<p className="employee-note">{report?.content||'Chưa có báo cáo.'}</p>}{dirty&&expectedVersion!==(report?.version||0)&&<p className="notice">Báo cáo đã có phiên bản mới. Nội dung bạn đang nhập được giữ lại để đối chiếu.</p>}{error&&<p className="error" role="alert">{error} Nội dung đang nhập được giữ nguyên. Mở lại báo cáo để đối chiếu phiên bản mới.</p>}</article>;
 }

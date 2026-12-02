@@ -1,3 +1,4 @@
+import type {RoleReport} from './role-reports.ts';
 import type { Assignment, Family, Parent, Student, Lesson } from './types.ts';
 import { assessmentDefinitions, type AssessmentKind } from './assessment-definitions.ts';
 export type Assessment = {id:string;student_id:string;kind:AssessmentKind;form_version:number;parent_id:string|null;submitted_by:string;answers:number[];section_scores:number[];total_score:number;submitted_at:string};
@@ -5,7 +6,7 @@ export type WeeklyNote = {id:string;version:number;week_start:string;content:str
 export type ConsultationReport = {id:string;version:number;lesson_id:string;participants:string;general:string;theory:string;practice:string;gratitude:string;updated_by:string;updated_at:string};
 export type LegacyReport = {week_start:string;published:boolean;goals:string;progress:string;guidance:string;updated_by:string;updated_at:string};
 export type LegacyUpdate = {week_start:string;author_id:string;progress:string;challenges:string;practice:string;questions:string;updated_at:string};
-export type StudentProfileData = {student:Student;can_edit:boolean;assignments:Assignment[];families:Family[];parents:Parent[];employees:{id:string;name:string;color:string}[];lessons:Lesson[];notes:WeeklyNote[];reports:ConsultationReport[];assessments:Assessment[];authors:{id:string;name:string}[];legacy:{reports:LegacyReport[];updates:LegacyUpdate[];authors:{id:string;name:string}[]}};
+export type StudentProfileData = {student:Student;can_edit:boolean;assignments:Assignment[];families:Family[];parents:Parent[];employees:{id:string;name:string;color:string;short_name?:string}[];lessons:Lesson[];notes:WeeklyNote[];reports:ConsultationReport[];work_reports?:RoleReport[];assessments:Assessment[];authors:{id:string;name:string}[];legacy:{reports:LegacyReport[];updates:LegacyUpdate[];authors:{id:string;name:string}[]}};
 export function scoreAssessment(kind:AssessmentKind,answers:number[]) {
  const sections=assessmentDefinitions[kind];
  if(answers.length!==sections.reduce((n,s)=>n+s.questions.length,0))throw Error('Cần trả lời đủ số câu.');

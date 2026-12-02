@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {weeklyTherapyReports,reportTimeRange,type RoleReport} from '../lib/gx/role-reports.ts';
+import type {Lesson} from '../lib/gx/types.ts';
+const lesson=(id:string,start:string,patch:Partial<Lesson>={}):Lesson=>({id,starts_at:start,ends_at:start,status:'completed',work_kind:'therapy',...patch} as Lesson);
+const report=(lesson_id:string,employee_id:string,content='Report'):RoleReport=>({id:lesson_id+employee_id,lesson_id,employee_id,content,status:'draft'} as RoleReport);
+test('weekly therapy reports use Vietnam Monday boundaries, descending time and separate people',()=>{
+ const lessons=[lesson('previous','2026-11-29T16:59:59Z'),lesson('first','2026-11-29T17:00:00Z'),lesson('late','2026-12-06T16:59:59Z',{work_kind:'consultation_therapy'}),lesson('next','2026-12-06T17:00:00Z'),lesson('cancelled','2026-12-02T10:00:00+07:00',{status:'cancelled'}),lesson('empty','2026-12-02T10:00:00+07:00')];
+ const reports=[...lessons.map(l=>report(l.id,'b',l.id==='empty'?'  ':'Report')),report('late','a','Different report')];
+ assert.deepEqual(weeklyTherapyReports(lessons,reports,'2026-11-30').map(r=>r.report.id),['latea','lateb','firstb']);
+});
+test('same-day reports sort by starts_at, not submission time, across year boundary',()=>{
+ const lessons=[lesson('morning','2027-01-01T08:00:00+07:00'),lesson('afternoon','2027-01-01T13:00:00+07:00')];
+ assert.deepEqual(weeklyTherapyReports(lessons,lessons.map(l=>report(l.id,'e')),'2026-12-28').map(r=>r.lesson.id),['afternoon','morning']);
+});
+test('report time preserves minutes and renders Vietnam wall time',()=>{
+ assert.equal(reportTimeRange('2026-11-30T06:00:00Z','2026-11-30T07:00:00Z'),'13-14h');
+ assert.equal(reportTimeRange('2026-11-30T06:30:00Z','2026-11-30T07:30:00Z'),'13:30-14:30h');
+});

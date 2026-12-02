@@ -1,3 +1,4 @@
+import {roleReportsEnabled} from '@/lib/gx/role-reports';
 import { participantIds, allowsParticipants } from '@/lib/gx/domain';
 import { DateInput } from './date-input';
 import { useState } from 'react';
@@ -32,7 +33,7 @@ export function WorkForm({record,data,save,busy,employeeId,onDelete}:{onDelete?:
  async function submit(e:React.FormEvent){e.preventDefault();setError('');try{
   if(!primaryChosen)throw Error('Chọn người phụ trách cho lịch cũ.');
   if(record?.status==='completed'&&f.status!=='completed'&&!confirm('Chuyển trạng thái sẽ bỏ giờ đã tính của lịch này. Tiếp tục?'))return;
-  if(f.report_status==='submitted'&&!f.report_content?.trim())throw Error('Nhập nội dung trước khi nộp báo cáo.');
+  if(!roleReportsEnabled(f)&&f.report_status==='submitted'&&!f.report_content?.trim())throw Error('Nhập nội dung trước khi nộp báo cáo.');
   const people=[...new Set(attendees)].sort();
   const selected=[employeeId||(allowsParticipants(kind)?(people.includes(f.employee_id)?f.employee_id:people[0]):f.employee_id)];if(selected.some(id=>!id)||!selected.length)throw Error('Chọn nhân sự.');
   if(kind==='consultation'&&target==='teacher'&&!f.teacher_ids?.length)throw Error('Chọn ít nhất một giáo viên.');
@@ -64,9 +65,9 @@ export function WorkForm({record,data,save,busy,employeeId,onDelete}:{onDelete?:
   {record?.series_id&&<Field label="Phạm vi thay đổi"><select value={scope} onChange={e=>setScope(e.target.value)}><option value="one">Chỉ giờ làm này</option><option value="future">Các giờ chưa hoàn thành tiếp theo trong chuỗi</option></select></Field>}
   {record?.id&&!employeeId&&<Field label="Trạng thái"><select value={f.status==='absent'?'cancelled':f.status} onChange={e=>set('status',e.target.value)}><option value="scheduled">Đã lên lịch</option>{kind!=='leave'&&<option value="completed">Hoàn thành</option>}<option value="cancelled">Hủy</option></select></Field>}
   {kind==='report'&&!record?.id&&<Field label="Ghi chú"><textarea placeholder="Mô tả cụ thể công việc" value={f.note} onChange={e=>set('note',e.target.value)}/></Field>}
-  {record?.id&&!employeeId&&kind!=='leave'&&kind!=='meeting'&&<><Field label="Báo cáo công việc"><textarea value={f.report_content||''} onChange={e=>setF({...f,report_content:e.target.value,report_status:'draft'})}/></Field><Field label="Trạng thái báo cáo"><select value={f.report_status||'draft'} onChange={e=>set('report_status',e.target.value)}><option value="draft">Lưu nháp</option><option value="submitted">Nộp báo cáo</option></select></Field></>}
+  {record?.id&&!employeeId&&kind!=='leave'&&kind!=='meeting'&&!roleReportsEnabled(f)&&<><Field label="Báo cáo công việc"><textarea value={f.report_content||''} onChange={e=>setF({...f,report_content:e.target.value,report_status:'draft'})}/></Field><Field label="Trạng thái báo cáo"><select value={f.report_status||'draft'} onChange={e=>set('report_status',e.target.value)}><option value="draft">Lưu nháp</option><option value="submitted">Nộp báo cáo</option></select></Field></>}
   {(f.status==='cancelled'||(f.status==='completed'&&f.actual_minutes>0&&f.actual_minutes!==minutes(f)))&&<Field label="Lý do hủy / điều chỉnh giờ"><input required placeholder="Ví dụ: Học sinh vắng" value={f.reason} onChange={e=>set('reason',e.target.value)}/></Field>}
   {anchor&&onDelete&&!employeeId&&<section className="repeat-box"><h3>Xóa lịch</h3>{anchor.series_id&&<Field label="Phạm vi xóa"><select disabled={busy} value={deleteScope} onChange={e=>setDeleteScope(e.target.value as DeleteScope)}><option value="one">Chỉ lịch này</option><option value="future">Lịch này và các lịch tiếp theo trong chuỗi</option></select></Field>}<p>{deleteCount} lịch sẽ xóa · {preview.length-deleteCount} lịch đã hoàn thành hoặc đã tính giờ được giữ lại.</p><button type="button" className="btn danger" disabled={busy||!deleteCount} onClick={remove}>Xóa lịch</button></section>}
-  <div className="form-footer"><small>UTC+7 · Tính giờ sau khi xác nhận hoàn thành; Lịch nhiều người tính giờ cho từng người tham gia và do admin báo cáo.</small><button disabled={busy} className="btn primary">{busy?'Đang lưu…':'Lưu giờ làm'}<Check size={16}/></button></div>
+  <div className="form-footer"><small>UTC+7 · Tính giờ sau khi xác nhận hoàn thành; Lịch nhiều người tính giờ cho từng người tham gia; báo cáo theo vai trò.</small><button disabled={busy} className="btn primary">{busy?'Đang lưu…':'Lưu giờ làm'}<Check size={16}/></button></div>
  </form>;
 }

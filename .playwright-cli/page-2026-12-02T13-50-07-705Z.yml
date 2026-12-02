@@ -1,0 +1,48 @@
+- main [ref=f1e3]:
+  - button "Admin kiểm thử" [ref=f1e4] [cursor=pointer]
+  - button "Tư vấn viên kiểm thử" [ref=f1e5] [cursor=pointer]
+  - button "Trị liệu viên kiểm thử" [ref=f1e6] [cursor=pointer]
+  - button "Bật/tắt lỗi tải" [ref=f1e7] [cursor=pointer]
+  - button "Mô phỏng cập nhật đồng thời" [ref=f1e8] [cursor=pointer]
+  - button "Mở ứng dụng nhân sự" [ref=f1e9] [cursor=pointer]
+  - generic [ref=f1e10]:
+    - paragraph [ref=f1e11]:
+      - button "An Nhiên" [ref=f1e12] [cursor=pointer]
+    - paragraph [ref=f1e13]: 30/11/2026 · 08:00–09:00
+    - paragraph [ref=f1e14]: https://meet.google.com/ · Hoàn thành
+    - paragraph [ref=f1e15]: "Tư vấn viên: Mai Anh"
+    - paragraph [ref=f1e16]: "Người tham gia: Mai Anh, Hoàng Linh"
+    - paragraph [ref=f1e17]: Giao tiếp & tương tác
+    - paragraph [ref=f1e18]: Con tham gia tích cực, đáp ứng tốt với hướng dẫn bằng hình ảnh.
+    - region "Báo cáo theo vai trò" [ref=f1e19]:
+      - article [ref=f1e20]:
+        - heading "Báo cáo tư vấn" [level=3] [ref=f1e21]
+        - paragraph [ref=f1e22]: Bản nháp
+        - generic [ref=f1e23]:
+          - generic [ref=f1e24]: Người tham gia bổ sung
+          - textbox "Người tham gia bổ sung" [ref=f1e25]: Ba mẹ
+        - generic [ref=f1e26]:
+          - generic [ref=f1e27]: Tình hình chung
+          - textbox "Tình hình chung" [ref=f1e28]: Tình hình chung đã lưu
+        - generic [ref=f1e29]:
+          - generic [ref=f1e30]: Tiến độ chương trình — Lý thuyết
+          - textbox "Tiến độ chương trình — Lý thuyết" [ref=f1e31]: Lý thuyết đã lưu
+        - generic [ref=f1e32]:
+          - generic [ref=f1e33]: Tiến độ chương trình — Thực hành
+          - textbox "Tiến độ chương trình — Thực hành" [ref=f1e34]: Thực hành đã lưu
+        - generic [ref=f1e35]:
+          - generic [ref=f1e36]: Ghi nhận biết ơn
+          - textbox "Ghi nhận biết ơn" [ref=f1e37]: Cảm ơn
+        - paragraph [ref=f1e38]: Lưu thành công sẽ chia sẻ ngay với phụ huynh có quyền xem hồ sơ.
+        - generic [ref=f1e39]:
+          - button "Lưu nháp" [ref=f1e40] [cursor=pointer]
+          - button "Nộp báo cáo" [ref=f1e41] [cursor=pointer]
+      - article [ref=f1e42]:
+        - heading "Báo cáo trị liệu · Hoàng Linh" [level=3] [ref=f1e43]
+        - paragraph [ref=f1e44]: Bản nháp
+        - generic [ref=f1e45]:
+          - generic [ref=f1e46]: Nội dung báo cáo
+          - textbox "Nội dung báo cáo" [ref=f1e47]: Nội dung trị liệu riêng
+        - generic [ref=f1e48]:
+          - button "Lưu nháp" [ref=f1e49] [cursor=pointer]
+          - button "Nộp báo cáo" [ref=f1e50] [cursor=pointer]

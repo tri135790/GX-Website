@@ -1,0 +1,82 @@
+- generic [ref=e3]:
+  - link "Đến nội dung chính" [ref=e4] [cursor=pointer]:
+    - /url: "#main-content"
+  - complementary [ref=e5]:
+    - img "Gánh Xiếc – Bênh vực tự kỉ" [ref=e8]
+    - navigation "Điều hướng chính" [ref=e9]:
+      - button "Lịch làm việc" [ref=e10] [cursor=pointer]
+      - button "Nhân sự" [ref=e13] [cursor=pointer]
+      - button "Hồ sơ" [ref=e19] [cursor=pointer]
+      - button "Tài khoản" [ref=e22] [cursor=pointer]
+      - button "Cài đặt" [ref=e26] [cursor=pointer]
+    - generic [ref=e30]:
+      - button "Trợ giúp" [ref=e31] [cursor=pointer]
+      - generic [ref=e36]:
+        - strong [ref=e37]: Thanh Trí
+        - generic [ref=e38]: tranthanhtrivn@gmail.com
+        - generic [ref=e39]: Quản trị viên
+  - generic [ref=e40]:
+    - generic [ref=e41]:
+      - generic [ref=e42]: Dữ liệu mẫu · Thay đổi chỉ lưu trong phiên này
+      - button "Cấu hình dữ liệu thật" [ref=e43] [cursor=pointer]
+    - main [ref=e44]:
+      - button "Hồ sơ" [ref=e531] [cursor=pointer]
+      - generic [ref=e532]:
+        - heading "An Nhiên" [level=1] [ref=e533]
+        - button "Xóa hồ sơ" [ref=e534] [cursor=pointer]
+      - generic [ref=e535]:
+        - generic "Mục hồ sơ" [ref=e536]:
+          - button "Thông tin" [ref=e537] [cursor=pointer]
+          - button "Tiến trình" [pressed] [ref=e538] [cursor=pointer]
+          - button "Báo cáo" [ref=e539] [cursor=pointer]
+          - button "Đánh giá" [ref=e540] [cursor=pointer]
+          - button "Phụ huynh" [ref=e541] [cursor=pointer]
+        - generic [ref=e542]:
+          - button "Tuần trước" [ref=e543] [cursor=pointer]
+          - generic [ref=e544]:
+            - generic [ref=e545]: Tuần bắt đầu
+            - textbox "Tuần bắt đầu" [ref=e546]:
+              - /placeholder: dd/mm/yyyy
+              - text: 30/11/2026
+          - button "Tuần sau" [ref=e547] [cursor=pointer]
+          - button "Tuần này" [ref=e548] [cursor=pointer]
+        - generic [ref=e549]:
+          - generic [ref=e550]:
+            - heading "Thống kê giờ" [level=2] [ref=e552]
+            - generic [ref=e553]:
+              - paragraph [ref=e554]: Từ ngày tham gia 01/09/2026 đến hiện tại · chỉ tính giờ đã xác nhận hoàn thành.
+              - generic [ref=e555]:
+                - strong [ref=e556]: "Tư vấn: 0 giờ"
+                - strong [ref=e557]: "Trị liệu: 0 giờ"
+                - strong [ref=e558]: "Tổng: 1 giờ"
+              - paragraph [ref=e559]: 30/11/2026 – 06/12/2026
+              - table [ref=e560]:
+                - rowgroup [ref=e561]:
+                  - row [ref=e562]:
+                    - columnheader "Tư vấn" [ref=e563]
+                    - columnheader "Trị liệu" [ref=e564]
+                    - columnheader "Tổng" [ref=e565]
+                - rowgroup [ref=e566]:
+                  - row [ref=e567]:
+                    - cell "0 giờ" [ref=e568]
+                    - cell "0 giờ" [ref=e569]
+                    - cell "1 giờ" [ref=e570]
+          - generic [ref=e571]:
+            - heading "Các buổi trong tuần" [level=2] [ref=e572]
+            - button "30/11/2026 · 08:00–09:00 Mai Anh · Hoàn thành" [ref=e573] [cursor=pointer]:
+              - generic [ref=e574]:
+                - text: 30/11/2026 · 08:00–09:00
+                - generic [ref=e575]: Mai Anh · Hoàn thành
+            - button "02/12/2026 · 16:00–17:00 Mai Anh · Đã lên lịch" [ref=e576] [cursor=pointer]:
+              - generic [ref=e577]:
+                - text: 02/12/2026 · 16:00–17:00
+                - generic [ref=e578]: Mai Anh · Đã lên lịch
+            - button "04/12/2026 · 14:00–15:00 Mai Anh · Đã lên lịch" [ref=e579] [cursor=pointer]:
+              - generic [ref=e580]:
+                - text: 04/12/2026 · 14:00–15:00
+                - generic [ref=e581]: Mai Anh · Đã lên lịch
+        - generic [ref=e582]:
+          - heading "Báo cáo trị liệu trong tuần" [level=2] [ref=e583]
+          - paragraph [ref=e584]: Chưa có báo cáo trị liệu trong tuần.
+        - group [ref=e585]:
+          - generic "Lịch sử buổi và giờ làm" [ref=e586] [cursor=pointer]
