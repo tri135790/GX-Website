@@ -1,15 +1,56 @@
-import {useState} from 'react';
+import {useCallback,useEffect,useState} from 'react';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {Data,Lesson,Profile} from '@/lib/gx/types';
 import {statusNames} from '@/lib/gx/types';
-import {participantIds,dateText,timeText,multiParticipantWork} from '@/lib/gx/domain';
+import {hasParticipant,participantIds,dateText,timeText,multiParticipantWork} from '@/lib/gx/domain';
 import {roleReportsEnabled} from '@/lib/gx/role-reports';
 import {WorkReport} from './work-report';
 import {LegacyWorkReport} from './legacy-work-report';
+import {Field} from './shared';
+
 export function WorkDetail({lesson,data,client,user,onDone,openStudent}:{lesson:Lesson;data:Data;client:SupabaseClient|null;user:Profile|null;onDone:()=>Promise<void>;openStudent:(id:string)=>void}){
- const [error,setError]=useState(''),[busy,setBusy]=useState(false);
+ const [error,setError]=useState(''),[busy,setBusy]=useState(false),[cancelOpen,setCancelOpen]=useState(false),[cancelReason,setCancelReason]=useState('');
+ const [completionIds,setCompletionIds]=useState<string[]|null>(null);
  const own=lesson.employee_id===user?.employee_id&&!multiParticipantWork(lesson)&&!lesson.primary_pending;
- return <section><p>{lesson.student_id&&<button className="btn" onClick={()=>openStudent(lesson.student_id)}>{data.students.find(s=>s.id===lesson.student_id)?.name||'Hồ sơ học sinh'}</button>}</p><p>{dateText(lesson.starts_at)} · {timeText(lesson.starts_at)}–{timeText(lesson.ends_at)}</p><p>{lesson.location} · {statusNames[lesson.status]}</p><p>Tư vấn viên: {participantIds(lesson).filter(id=>lesson.work_kind==='consultation'||lesson.participant_roles?.[id]==='consultation').map(id=>data.employees.find(e=>e.id===id)?.name||'Nhân sự').join(', ')||'—'}</p><p>Người tham gia: {participantIds(lesson).map(id=>data.employees.find(e=>e.id===id)?.name||'Nhân sự').join(', ')}</p>{/^https?:\/\//i.test(lesson.meeting_url||'')&&<a href={lesson.meeting_url} target="_blank" rel="noopener noreferrer">Mở lớp học</a>}<p className="employee-note">{lesson.content}</p><p className="employee-note">{lesson.note}</p>
+ const assigned=hasParticipant(lesson,user?.employee_id)&&!lesson.primary_pending;
+ const multiCompletion=lesson.work_kind==='consultation_therapy'&&multiParticipantWork(lesson);
+ const participants=participantIds(lesson);
+ const loadCompletionStatus=useCallback(async()=>{
+  if(!client||!multiCompletion)return;
+  const {data:ids,error:failure}=await client.rpc('work_completion_status',{p_lesson:lesson.id});
+  if(failure)throw failure;
+  setCompletionIds(ids||[]);
+ },[client,lesson.id,multiCompletion]);
+ useEffect(()=>{
+  let active=true;
+  setCompletionIds(null);setError('');
+  if(!client||!multiCompletion)return()=>{active=false;};
+  void Promise.resolve(client.rpc('work_completion_status',{p_lesson:lesson.id})).then(({data:ids,error:failure})=>{
+   if(!active)return;
+   if(failure){setError(failure.message);return;}
+   setCompletionIds(ids||[]);
+  }).catch((e:unknown)=>{if(active)setError(e instanceof Error?e.message:'Không tải được tiến độ xác nhận.');});
+  return()=>{active=false;};
+ },[client,lesson.id,multiCompletion]);
+ const canComplete=roleReportsEnabled(lesson)&&!!client&&assigned&&lesson.status==='scheduled';
+ const canCancel=user?.role==='employee'&&!!client&&assigned&&lesson.status==='scheduled'&&['consultation','therapy','consultation_therapy'].includes(lesson.work_kind||'')&&participants.length===1;
+ async function runAction(action:'complete'|'cancel',content=''){
+  if(!client)return;
+  setBusy(true);setError('');
+  try{
+   const {error:failure}=await client.rpc('update_my_work',{p_id:lesson.id,p_version:lesson.version,p_action:action,p_content:content});
+   if(failure)throw failure;
+   await onDone();
+   if(multiCompletion)await loadCompletionStatus();
+   setCancelOpen(false);
+  }catch(e){setError(e instanceof Error?e.message:(e as {message?:string})?.message||'Không cập nhật được lịch.');}
+  finally{setBusy(false);}
+ }
+ return <section><p>{lesson.student_id&&<button className="btn" onClick={()=>openStudent(lesson.student_id)}>{data.students.find(s=>s.id===lesson.student_id)?.name||'Hồ sơ học sinh'}</button>}</p><p>{dateText(lesson.starts_at)} · {timeText(lesson.starts_at)}–{timeText(lesson.ends_at)}</p><p>{lesson.location} · {statusNames[lesson.status]}</p><p>Tư vấn viên: {participantIds(lesson).filter(id=>lesson.work_kind==='consultation'||lesson.participant_roles?.[id]==='consultation').map(id=>data.employees.find(e=>e.id===id)?.name||'Nhân sự').join(', ')||'—'}</p><p>Người tham gia: {participants.map(id=>data.employees.find(e=>e.id===id)?.name||'Nhân sự').join(', ')}</p>{/^https?:\/\//i.test(lesson.meeting_url||'')&&<a href={lesson.meeting_url} target="_blank" rel="noopener noreferrer">Mở lớp học</a>}<p className="employee-note">{lesson.content}</p><p className="employee-note">{lesson.note}</p>
  {roleReportsEnabled(lesson)?<WorkReport lesson={lesson} client={client} employees={data.employees} onDone={onDone}/>:client&&own&&lesson.status!=='cancelled'&&lesson.work_kind!=='leave'&&lesson.work_kind!=='meeting'?<LegacyWorkReport lesson={lesson} client={client} onDone={onDone}/>:<p className="employee-note">{lesson.report_content}</p>}
- {roleReportsEnabled(lesson)&&client&&own&&lesson.status==='scheduled'&&<button className="btn" disabled={busy} onClick={async()=>{if(!confirm('Xác nhận hoàn thành và cộng giờ làm?'))return;setBusy(true);setError('');try{const {error:failure}=await client.rpc('update_my_work',{p_id:lesson.id,p_version:lesson.version,p_action:'complete'});if(failure)throw failure;await onDone();}catch(e){setError((e as {message:string}).message);}finally{setBusy(false);}}}>Xác nhận hoàn thành</button>}{error&&<p className="error" role="alert">{error}</p>}</section>;
+ {multiCompletion&&lesson.status!=='cancelled'&&<div className="repeat-box" aria-live="polite"><strong>Tiến độ xác nhận hoàn thành</strong>{completionIds===null?<p role="status">Đang tải tiến độ…</p>:<><p>{completionIds.length} / {participants.length} nhân sự đã xác nhận</p><p>{participants.map(id=>`${data.employees.find(e=>e.id===id)?.name||'Nhân sự'}: ${completionIds.includes(id)?'Đã xác nhận':'Chưa xác nhận'}`).join(' · ')}</p>{lesson.status==='completed'&&completionIds.length<participants.length&&<p>Lịch đã được quản lý hoàn tất.</p>}{assigned&&completionIds.includes(user?.employee_id||'')&&<p>Bạn đã xác nhận phần việc của mình.</p>}</>}</div>}
+ {canComplete&&<button className="btn" disabled={busy||(multiCompletion&&completionIds?.includes(user?.employee_id||''))} onClick={()=>{const message=multiCompletion?'Xác nhận hoàn thành phần việc của bạn? Lịch chỉ chuyển thành Hoàn thành khi tất cả nhân sự đã xác nhận.':'Xác nhận hoàn thành và cộng giờ làm?';if(confirm(message))void runAction('complete');}}>{multiCompletion?'Xác nhận hoàn thành phần việc':'Xác nhận hoàn thành'}</button>}
+ {canCancel&&!cancelOpen&&<button className="btn danger" disabled={busy} onClick={()=>{setCancelReason('');setCancelOpen(true);}}>Hủy lịch</button>}
+ {canCancel&&cancelOpen&&<div className="repeat-box"><Field label="Lý do hủy *"><textarea required maxLength={2000} disabled={busy} value={cancelReason} onChange={e=>setCancelReason(e.target.value)}/></Field><div className="row"><button type="button" className="btn" disabled={busy} onClick={()=>setCancelOpen(false)}>Không hủy</button><button type="button" className="btn danger" disabled={busy||!cancelReason.trim()} onClick={()=>{if(confirm('Hủy lịch này? Lịch sẽ không được tính giờ làm.'))void runAction('cancel',cancelReason.trim());}}>Xác nhận hủy</button></div></div>}
+ {error&&<p className="error" role="alert">{error}</p>}</section>;
 }
