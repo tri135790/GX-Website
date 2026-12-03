@@ -1,3 +1,4 @@
+import {weeklyConsultationLessons} from '../lib/gx/student-profile.ts';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {hasConsultationContent,weeklyTherapyReports,reportTimeRange,type RoleReport} from '../lib/gx/role-reports.ts';
@@ -21,4 +22,12 @@ test('same-day reports sort by starts_at, not submission time, across year bound
 test('report time preserves minutes and renders Vietnam wall time',()=>{
  assert.equal(reportTimeRange('2026-11-30T06:00:00Z','2026-11-30T07:00:00Z'),'13-14h');
  assert.equal(reportTimeRange('2026-11-30T06:30:00Z','2026-11-30T07:30:00Z'),'13:30-14:30h');
+});
+
+test('consultation summary is scoped to the selected Vietnam week without changing history',()=>{
+ const lessons=[lesson('previous','2026-12-27T16:59:59Z',{work_kind:'consultation'}),lesson('start','2026-12-27T17:00:00Z',{work_kind:'consultation'}),lesson('late','2027-01-03T16:59:59Z',{work_kind:'consultation_therapy',participant_roles:{e:'consultation'}}),lesson('next','2027-01-03T17:00:00Z',{work_kind:'consultation'}),lesson('therapy','2026-12-30T08:00:00+07:00')];
+ const original=lessons.map(l=>l.id);
+ assert.deepEqual(weeklyConsultationLessons(lessons,'2026-12-28').map(l=>l.id),['late','start']);
+ assert.deepEqual(lessons.map(l=>l.id),original);
+ assert.deepEqual(weeklyConsultationLessons(lessons,'2026-12-21').map(l=>l.id),['previous']);
 });

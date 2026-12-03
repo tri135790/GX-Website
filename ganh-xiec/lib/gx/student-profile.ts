@@ -20,3 +20,8 @@ export function assessmentDue(kind:AssessmentKind,start:string,history:Assessmen
  return {due,overdue:due!==null&&now>=due,latest};
 }
 export function consultationEligible(l:Lesson){return l.work_kind==='consultation'||l.work_kind==='consultation_therapy'&&Object.values(l.participant_roles||{}).includes('consultation');}
+
+export function weeklyConsultationLessons(lessons:Lesson[],week:string){
+ const start=Date.parse(week+'T00:00:00+07:00'),end=start+7*86400000;
+ return lessons.filter(l=>consultationEligible(l)&&Date.parse(l.starts_at)>=start&&Date.parse(l.starts_at)<end).sort((a,b)=>Date.parse(b.starts_at)-Date.parse(a.starts_at)||a.id.localeCompare(b.id));
+}

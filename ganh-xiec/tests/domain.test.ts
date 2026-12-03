@@ -86,3 +86,18 @@ test('workforce exceptions preserve service minutes, single-count shared work an
  for(const status of ['cancelled','scheduled'] as const)assert.equal(calendarTotals([{...mixed,status}],staff).actual,0);
  assert.equal(calendarTotals([{...mixed,primary_pending:true}],staff).therapy,0);
 });
+
+test('all-day leave permits online work and meetings, preserving other conflicts',()=>{
+ const leave:Lesson={...l,id:'leave',student_id:'',work_kind:'leave',mode:'offline',all_day:true,starts_at:'2026-11-02T00:00:00+07:00',ends_at:'2026-11-03T00:00:00+07:00'};
+ for(const work of [{...l,work_kind:'therapy' as const},{...l,work_kind:'meeting' as const,mode:'offline' as const,student_id:''}]){
+  assert.equal(overlaps(leave,work),false);assert.equal(overlaps(work,leave),false);
+ }
+ assert.equal(overlaps(leave,{...l,mode:'offline'}),true);
+ assert.equal(overlaps({...leave,all_day:false},l),true);
+ assert.equal(overlaps(leave,{...leave,id:'another-leave'}),true);
+ const meeting:Lesson={...l,work_kind:'meeting',student_id:'',employee_id:'e2',support_employee_ids:['e1']};
+ assert.equal(overlaps(meeting,leave),false);
+ assert.equal(overlaps(meeting,{...l,id:'real',student_id:''}),true);
+ assert.equal(overlaps({...l,id:'other',employee_id:'e2'},l),true);
+ assert.equal(overlaps({...l,id:'teacher1',student_id:'',teacher_ids:['t']},{...l,id:'teacher2',student_id:'',employee_id:'e2',teacher_ids:['t']}),true);
+});
