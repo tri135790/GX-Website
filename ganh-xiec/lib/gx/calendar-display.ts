@@ -37,6 +37,7 @@ export function calendarCardText(lesson:Lesson,names:CalendarNames,fallback:stri
 }
 export function calendarPreviewReportStatus(lesson:Lesson){
  if(lesson.status==='completed'&&lesson.report_status==='submitted')return 'Đã nộp báo cáo';
+ if(lesson.status==='cancelled')return `Lý do hủy / điều chỉnh giờ: ${lesson.reason||'Chưa có nội dung.'}`;
  return lesson.content||'Chưa có nội dung.';
 }
 // FullCalendar is rendered in UTC with Vietnam wall-clock values, not UTC instants.

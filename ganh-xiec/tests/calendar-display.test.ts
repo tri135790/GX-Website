@@ -42,3 +42,7 @@ test('hover preview reports submitted status only after completion',()=>{
  assert.equal(calendarPreviewReportStatus({...base,status:'scheduled',report_status:'submitted',content:'Nội dung lịch'} as Lesson),'Nội dung lịch');
  assert.equal(calendarPreviewReportStatus({...base,status:'completed',report_status:'draft',content:''} as Lesson),'Chưa có nội dung.');
 });
+test('cancelled work shows its cancellation or adjustment reason instead of the empty-content message',()=>{
+ assert.equal(calendarPreviewReportStatus({...base,status:'cancelled',reason:'Học sinh bị sốt',content:''} as Lesson),'Lý do hủy / điều chỉnh giờ: Học sinh bị sốt');
+ assert.equal(calendarPreviewReportStatus({...base,status:'cancelled',reason:'',content:''} as Lesson),'Lý do hủy / điều chỉnh giờ: Chưa có nội dung.');
+});
