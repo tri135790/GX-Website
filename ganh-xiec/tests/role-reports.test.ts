@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {weeklyTherapyReports,reportTimeRange,type RoleReport} from '../lib/gx/role-reports.ts';
+import {hasConsultationContent,weeklyTherapyReports,reportTimeRange,type RoleReport} from '../lib/gx/role-reports.ts';
 import type {Lesson} from '../lib/gx/types.ts';
 const lesson=(id:string,start:string,patch:Partial<Lesson>={}):Lesson=>({id,starts_at:start,ends_at:start,status:'completed',work_kind:'therapy',...patch} as Lesson);
 const report=(lesson_id:string,employee_id:string,content='Report'):RoleReport=>({id:lesson_id+employee_id,lesson_id,employee_id,content,status:'draft'} as RoleReport);
+test('consultation report can submit with any one nonblank field',()=>{
+ assert.equal(hasConsultationContent({}),false);
+ assert.equal(hasConsultationContent({general:'  '}),false);
+ for(const field of ['participants','general','theory','practice','gratitude'])assert.equal(hasConsultationContent({[field]:'Value'}),true);
+});
 test('weekly therapy reports use Vietnam Monday boundaries, descending time and separate people',()=>{
  const lessons=[lesson('previous','2026-11-29T16:59:59Z'),lesson('first','2026-11-29T17:00:00Z'),lesson('late','2026-12-06T16:59:59Z',{work_kind:'consultation_therapy'}),lesson('next','2026-12-06T17:00:00Z'),lesson('cancelled','2026-12-02T10:00:00+07:00',{status:'cancelled'}),lesson('empty','2026-12-02T10:00:00+07:00')];
  const reports=[...lessons.map(l=>report(l.id,'b',l.id==='empty'?'  ':'Report')),report('late','a','Different report')];
