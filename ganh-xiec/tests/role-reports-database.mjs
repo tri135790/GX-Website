@@ -273,6 +273,43 @@ await assert.rejects(()=>save([task('2027-02-09',{employee_id:otherEmployee,work
 assert.equal((await db.query("select count(*)::int n from public.lessons where work_kind='leave' and actual_minutes<>0")).rows[0].n,0);
 console.log('PASS 018 → 019: atomic weekly notes, per-profile permissions, rollback, version guards and scoped leave conflicts');
 
+// A newer report schema does not guarantee that the independent 016 RPC fix ran.
+// Reproduce a skipped/overwritten 016 on populated 019, then repair only that RPC.
+await db.exec('reset role');
+const migration010=await readFile(new URL('010_consultation_therapy.sql',dir),'utf8');
+const oldCreateWork=migration010.match(/create or replace function public\.employee_create_work\(p_records jsonb\)[\s\S]*?end\$\$;/)[0];
+await db.exec(oldCreateWork);
+assert.equal((await db.query('select public.report_schema_version() version')).rows[0].version,19);
+const historyBeforeRepair=await lessonRow(otherWork);
+const createWork=records=>db.query('select public.employee_create_work($1::jsonb)',[JSON.stringify(records)]);
+const notedWork=task('2027-03-01',{note:'Chuẩn bị tài liệu\nHọp chuyên môn'}).record;
+await login(staff);
+await assert.rejects(()=>createWork([notedWork]),e=>e.code==='42501'&&e.message.includes('chính mình'));
+await db.exec('reset role');
+const repair016=await readFile(new URL('016_employee_other_work_notes.sql',dir),'utf8');
+await db.exec(repair016);
+await db.exec(repair016); // CREATE OR REPLACE remains safe to reapply after later migrations.
+assert.deepEqual(await lessonRow(otherWork),historyBeforeRepair);
+assert.equal((await db.query('select public.report_schema_version() version')).rows[0].version,19);
+await login(staff);
+await createWork([notedWork]);
+assert.equal((await lessonRow(notedWork.id)).note,notedWork.note);
+assert.equal((await lessonRow(notedWork.id)).employee_id,employee);
+assert.equal((await lessonRow(notedWork.id)).status,'scheduled');
+assert.equal((await lessonRow(notedWork.id)).actual_minutes,0);
+assert.equal((await workspace()).lessons.find(l=>l.id===notedWork.id).note,notedWork.note);
+for(const extra of [{employee_id:otherEmployee},{actual_minutes:60},{status:'completed'},{work_kind:'leave'},{work_kind:'meeting'}]){
+ await assert.rejects(()=>createWork([task('2027-03-02',{note:'Not allowed',...extra}).record]),e=>e.code==='42501');
+}
+const firstInBatch=task('2027-03-02',{note:'Must roll back'}).record;
+await assert.rejects(()=>createWork([firstInBatch,task('2027-03-03',{employee_id:otherEmployee,note:'Not mine'}).record]),e=>e.code==='42501');
+assert.equal(await lessonRow(firstInBatch.id),undefined);
+await login(user);
+await assert.rejects(()=>createWork([task('2027-03-02',{note:'Parent denied'}).record]),e=>e.code==='42501');
+await db.exec('reset role');await db.exec('set role anon');
+await assert.rejects(()=>createWork([task('2027-03-02',{note:'Anonymous denied'}).record]),e=>e.code==='42501');
+console.log('PASS skipped 016 on schema 019: reproduced misleading ownership error, repaired notes, preserved history and enforced ownership/role/batch restrictions');
+
 await db.close();
 // Also validate the complete migration chain against an empty database.
 const fresh=new PGlite({extensions:{btree_gist}});
