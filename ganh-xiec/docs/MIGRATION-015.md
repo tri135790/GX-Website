@@ -1,6 +1,6 @@
 # Migration 015 — Báo cáo theo vai trò
 
-Áp dụng `015_role_work_reports.sql` sau 014 và trước frontend tương ứng. Không sửa hoặc chạy lại migration cũ. Migration chạy trong một transaction, dùng khóa chung với các RPC ghi lịch/hồ sơ.
+Áp dụng `015_role_work_reports.sql` sau 014 và trước frontend tương ứng. Không sửa hoặc chạy lại migration cũ. Nếu database thiếu RPC tư vấn từ 014, lệnh `DROP FUNCTION IF EXISTS` vẫn cho phép 015 hoàn tất; không cần tạo lại RPC cũ. Nếu lần chạy trước thất bại và transaction đã rollback, chạy lại toàn bộ 015 đã sửa. Migration chạy trong một transaction, dùng khóa chung với các RPC ghi lịch/hồ sơ.
 
 ## Nguồn dữ liệu và quyền
 

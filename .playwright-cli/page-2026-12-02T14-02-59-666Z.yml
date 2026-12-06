@@ -1,0 +1,77 @@
+- main [ref=f2e3]:
+  - button "Admin kiểm thử" [ref=f2e4] [cursor=pointer]
+  - button "Tư vấn viên kiểm thử" [ref=f2e5] [cursor=pointer]
+  - button "Trị liệu viên kiểm thử" [ref=f2e6] [cursor=pointer]
+  - button "Bật/tắt lỗi tải" [ref=f2e7] [cursor=pointer]
+  - button "Mô phỏng cập nhật đồng thời" [ref=f2e8] [cursor=pointer]
+  - button "Mở ứng dụng nhân sự" [ref=f2e9] [cursor=pointer]
+  - generic [ref=f2e51]:
+    - link "Đến nội dung chính" [ref=f2e52] [cursor=pointer]:
+      - /url: "#main-content"
+    - complementary [ref=f2e53]:
+      - img "Gánh Xiếc – Bênh vực tự kỉ" [ref=f2e56]
+      - navigation "Điều hướng chính" [ref=f2e57]:
+        - button "Lịch làm việc" [ref=f2e58] [cursor=pointer]
+        - button "Nhân sự" [ref=f2e61] [cursor=pointer]
+        - button "Hồ sơ" [ref=f2e67] [cursor=pointer]
+      - generic [ref=f2e70]:
+        - button "Trợ giúp" [ref=f2e71] [cursor=pointer]
+        - generic [ref=f2e75]:
+          - generic [ref=f2e76]:
+            - strong [ref=f2e77]: Thanh Trí
+            - generic [ref=f2e78]: tranthanhtrivn@gmail.com
+            - generic [ref=f2e79]: Nhân sự
+          - button "Đăng xuất" [ref=f2e80] [cursor=pointer]
+    - main [ref=f2e85]:
+      - generic [ref=f2e438]:
+        - heading "An Nhiên" [level=1] [ref=f2e439]
+        - button "Danh sách học sinh" [ref=f2e440] [cursor=pointer]
+      - generic [ref=f2e441]:
+        - generic "Mục hồ sơ" [ref=f2e442]:
+          - button "Thông tin" [ref=f2e443] [cursor=pointer]
+          - button "Tiến trình" [pressed] [ref=f2e444] [cursor=pointer]
+          - button "Báo cáo" [ref=f2e445] [cursor=pointer]
+          - button "Đánh giá" [ref=f2e446] [cursor=pointer]
+          - button "Phụ huynh" [ref=f2e447] [cursor=pointer]
+        - generic [ref=f2e448]:
+          - button "Tuần trước" [ref=f2e449] [cursor=pointer]
+          - generic [ref=f2e450]:
+            - generic [ref=f2e451]: Tuần bắt đầu
+            - textbox "Tuần bắt đầu" [ref=f2e452]:
+              - /placeholder: dd/mm/yyyy
+              - text: 30/11/2026
+          - button "Tuần sau" [ref=f2e453] [cursor=pointer]
+          - button "Tuần này" [ref=f2e454] [cursor=pointer]
+        - generic [ref=f2e455]:
+          - generic [ref=f2e456]:
+            - heading "Thống kê giờ" [level=2] [ref=f2e458]
+            - generic [ref=f2e459]:
+              - paragraph [ref=f2e460]: Từ ngày tham gia 01/09/2026 đến hiện tại · chỉ tính giờ đã xác nhận hoàn thành.
+              - paragraph [ref=f2e461]: Tư vấn ba mẹ và trị liệu có thể diễn ra đồng thời; tổng thời lượng mỗi buổi chỉ tính một lần.
+              - generic [ref=f2e462]:
+                - strong [ref=f2e463]: "Tư vấn: 1 giờ"
+                - strong [ref=f2e464]: "Trị liệu: 1 giờ"
+                - strong [ref=f2e465]: "Tổng: 1 giờ"
+              - paragraph [ref=f2e466]: 30/11/2026 – 06/12/2026
+              - table [ref=f2e467]:
+                - rowgroup [ref=f2e468]:
+                  - row [ref=f2e469]:
+                    - columnheader "Tư vấn" [ref=f2e470]
+                    - columnheader "Trị liệu" [ref=f2e471]
+                    - columnheader "Tổng" [ref=f2e472]
+                - rowgroup [ref=f2e473]:
+                  - row [ref=f2e474]:
+                    - cell "1 giờ" [ref=f2e475]
+                    - cell "1 giờ" [ref=f2e476]
+                    - cell "1 giờ" [ref=f2e477]
+          - generic [ref=f2e478]:
+            - heading "Các buổi trong tuần" [level=2] [ref=f2e479]
+            - button "30/11/2026 · 08:00–09:00 Mai Anh, Hoàng Linh · Hoàn thành" [ref=f2e480] [cursor=pointer]:
+              - generic [ref=f2e481]:
+                - text: 30/11/2026 · 08:00–09:00
+                - generic [ref=f2e482]: Mai Anh, Hoàng Linh · Hoàn thành
+        - generic [ref=f2e483]:
+          - heading "Báo cáo trị liệu trong tuần" [level=2] [ref=f2e484]
+          - paragraph [ref=f2e485]: "8-9h - 30/11/2026 - Hoàng Linh: Nội dung trị liệu riêng · Bản nháp"
+        - group [ref=f2e486]:
+          - generic "Lịch sử buổi và giờ làm" [ref=f2e487] [cursor=pointer]

@@ -310,6 +310,43 @@ await db.exec('reset role');await db.exec('set role anon');
 await assert.rejects(()=>createWork([task('2027-03-02',{note:'Anonymous denied'}).record]),e=>e.code==='42501');
 console.log('PASS skipped 016 on schema 019: reproduced misleading ownership error, repaired notes, preserved history and enforced ownership/role/batch restrictions');
 
+
+// Upgrade both fully migrated and skipped-016 databases to the restricted creation policy.
+for(const skipped016 of [false,true]){
+ await db.exec('reset role');
+ if(skipped016)await db.exec(oldCreateWork);
+ await db.exec(await readFile(new URL('020_employee_other_work_only.sql',dir),'utf8'));
+ assert.equal((await db.query('select public.report_schema_version() version')).rows[0].version,20);
+ assert.deepEqual(await lessonRow(otherWork),historyBeforeRepair);
+ await login(staff);
+ const month=skipped016?'05':'04';
+ const work=(day,extra={})=>task(`2027-${month}-${day}`,extra).record;
+ const own=[work('01',{note:'Ghi chú nhiều dòng\nDòng thứ hai'}),work('08',{note:''})];
+ await createWork(own);
+ for(const row of own){const saved=await lessonRow(row.id);assert.equal(saved.note,row.note);assert.equal(saved.employee_id,employee);assert.equal(saved.status,'scheduled');assert.equal(saved.actual_minutes,0);}
+ assert.ok((await lessonRow(own[0].id)).series_id);
+ assert.equal((await lessonRow(own[0].id)).series_id,(await lessonRow(own[1].id)).series_id);
+ for(const kind of ['consultation','therapy','consultation_therapy','meeting','leave','legacy',null])await assert.rejects(()=>createWork([work('02',{work_kind:kind})]),e=>e.code==='42501'&&e.message.includes('loại Khác'));
+ await assert.rejects(()=>createWork([work('02',{employee_id:otherEmployee})]),e=>e.code==='42501'&&e.message.includes('chính mình'));
+ for(const extra of [{status:'completed',actual_minutes:60},{support_employee_ids:[otherEmployee]},{all_day:true},{report_status:'submitted'}])await assert.rejects(()=>createWork([work('02',extra)]),e=>e.code==='42501');
+ await assert.rejects(()=>createWork([work('01')]));
+ const batch=work('03');await assert.rejects(()=>createWork([batch,work('04',{work_kind:'therapy'})]));assert.equal(await lessonRow(batch.id),undefined);
+ await login(user);await assert.rejects(()=>createWork([work('02')]),e=>e.code==='42501');
+ await db.exec('reset role');await db.exec('set role anon');await assert.rejects(()=>createWork([work('02')]),e=>e.code==='42501');
+ await login(id());await assert.rejects(()=>createWork([work('02')]),e=>e.code==='42501');
+ for(const patch of ["active=false"]){
+  await db.exec('reset role');await db.exec('begin');await db.query(`update public.profiles set ${patch} where id=$1`,[staff]);await login(staff);
+  await assert.rejects(()=>createWork([work('02')]),e=>e.code==='42501');await db.exec('rollback');
+ }
+ await login(admin);const inactiveEmployee=id(),inactiveUser=id(),inactiveEmail=inactiveUser+'@example.com';
+ await save([change('employees',{id:inactiveEmployee,name:'Inactive fixture'})]);await db.exec('reset role');
+ await db.query("insert into public.invitations(email,role,employee_id) values($1,'employee',$2)",[inactiveEmail,inactiveEmployee]);await db.query('insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())',[inactiveUser,inactiveEmail]);
+ await db.query('update public.employees set active=false where id=$1',[inactiveEmployee]);await login(inactiveUser);await assert.rejects(()=>createWork([work('02',{employee_id:inactiveEmployee})]),e=>e.code==='42501');
+ await login(admin);
+ for(const [i,kind] of ['report','meeting','leave','therapy','consultation','consultation_therapy'].entries())await save([change('lessons',work(String(10+i),{work_kind:kind,...(['therapy','consultation','consultation_therapy'].includes(kind)?{student_id:student,location_id:room}:{}),...(kind==='consultation_therapy'?{participant_roles:{[employee]:'therapy'}}:{})}))]);
+}
+console.log('PASS 020: only own other work, notes/series, forbidden types, disabled accounts, atomic batches, admin creation and skipped-016 upgrade');
+
 await db.close();
 // Also validate the complete migration chain against an empty database.
 const fresh=new PGlite({extensions:{btree_gist}});
@@ -317,7 +354,7 @@ await fresh.exec(`create role anon;create role authenticated;create schema auth;
 create function auth.uid() returns uuid language sql as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
 create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,last_sign_in_at timestamptz,raw_user_meta_data jsonb default '{}'::jsonb);`);
 for(const file of (await readdir(dir)).filter(f=>f.endsWith('.sql')).sort())await fresh.exec(await readFile(new URL(file,dir),'utf8'));
-console.log('PASS migrations 001–019 on empty database');await fresh.close();
+console.log('PASS migrations 001–020 on empty database');await fresh.close();
 const withoutOldRpc=new PGlite({extensions:{btree_gist}});
 await withoutOldRpc.exec(`create role anon;create role authenticated;create schema auth;grant usage on schema auth to authenticated,anon;
 create function auth.uid() returns uuid language sql as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
