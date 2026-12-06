@@ -1,5 +1,10 @@
 import { participantIds,timeText } from './domain.ts';
-import type { Lesson } from './types';
+import {workColors,type Lesson} from './types.ts';
+
+export function calendarLessonColor(lesson:Lesson){
+ if(lesson.work_kind==='therapy'&&lesson.bm)return '#fcf5e6';
+ return workColors[lesson.work_kind||'legacy'];
+}
 
 export function calendarColors(color?: string) {
  let background = /^#[0-9a-f]{6}$/i.test(color || '') ? color! : '#386b9b';

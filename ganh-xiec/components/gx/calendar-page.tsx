@@ -7,7 +7,7 @@ import { CalendarFilters } from './calendar-filters';
 import { CalendarToolbar } from './calendar-toolbar';
 import { CalendarEventPreview } from './calendar-event-preview';
 import { participantIds, hasParticipant, multiParticipantWork } from '@/lib/gx/domain';
-import { calendarColors, calendarCards, calendarTitle, calendarSelection, calendarCardText } from '@/lib/gx/calendar-display';
+import { calendarColors, calendarCards, calendarTitle, calendarSelection, calendarCardText, calendarLessonColor } from '@/lib/gx/calendar-display';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import FullCalendar from '@fullcalendar/react';
 import viLocale from '@fullcalendar/core/locales/vi';
@@ -16,7 +16,7 @@ import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import listPlugin from '@fullcalendar/list';
 import { ChevronRight } from 'lucide-react';
-import { type Data, type Lesson, statusNames, workNames, workColors } from '@/lib/gx/types';
+import { type Data, type Lesson, statusNames, workNames } from '@/lib/gx/types';
 import { monday, addDays, localDate, totals, inRange, dateText, timeText, workUtilization, effectiveLesson, needsReport } from '@/lib/gx/domain';
 import { Modal, inputTime } from './shared';
 type Props = {
@@ -54,7 +54,7 @@ export function CalendarPage({ title: pageTitle = 'Lịch làm việc', onCreate
     const studentName = (id: string) => names.students.get(id) || 'Học sinh';
     const employeeName = (id: string) => names.employees.get(id) || 'Nhân sự';
     const events = useMemo(() => calendarCards(filtered, employeeFilter).map(({lesson:l,displayEmployee}) => {
-        const colors = calendarColors(workColors[l.work_kind || 'legacy']);
+        const colors = calendarColors(calendarLessonColor(l));
         const title = calendarTitle(l,names,workNames[l.work_kind||'legacy']);
         return {
             id: l.id + ':' + displayEmployee, title, allDay: !!l.all_day,

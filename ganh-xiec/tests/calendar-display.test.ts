@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calendarColors,calendarPreviewReportStatus,calendarTitle } from '../lib/gx/calendar-display.ts';
+import { calendarColors,calendarLessonColor,calendarPreviewReportStatus,calendarTitle } from '../lib/gx/calendar-display.ts';
 import { workColors,workNames,type Lesson } from '../lib/gx/types.ts';
 const names={students:new Map([['s','MIU']]),teachers:new Map([['t','Cô An']]),employees:new Map([['e','Mai Anh']])};
 const base={student_id:'',employee_id:'e'} as Lesson;
@@ -32,6 +32,11 @@ test('cards contain only the agreed lines for normal, leave and grouped meetings
  assert.deepEqual(calendarCardText({...lesson,work_kind:'leave'},names,'Vắng'),{heading:'Mai Anh',time:''});
  assert.deepEqual(calendarCardText({...lesson,work_kind:'meeting',support_employee_ids:['e','unknown']},names,'Họp'),{heading:'Mai Anh, Nhân sự',time:'09:00–10:30'});
  assert.equal(calendarCardText({...lesson,student_id:'',teacher_ids:['t']},names,'Tư vấn').heading,'Cô An - Mai Anh');
+});
+test('therapy BM lessons use the cream BM calendar color',()=>{
+ assert.equal(calendarLessonColor({...base,work_kind:'therapy',bm:true} as Lesson),'#fcf5e6');
+ assert.equal(calendarLessonColor({...base,work_kind:'therapy',bm:false} as Lesson),workColors.therapy);
+ assert.equal(calendarLessonColor({...base,work_kind:'meeting',bm:true} as Lesson),workColors.meeting);
 });
 test('selected wall-clock interval and all-day defaults reach the form unchanged',()=>{
  assert.deepEqual(calendarSelection('2026-11-29T09:00:00Z','2026-11-29T10:30:00Z',false),{starts_at:'2026-11-29T09:00:00+07:00',ends_at:'2026-11-29T10:30:00+07:00'});
