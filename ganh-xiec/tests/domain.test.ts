@@ -101,3 +101,10 @@ test('all-day leave permits online work and meetings, preserving other conflicts
  assert.equal(overlaps({...l,id:'other',employee_id:'e2'},l),true);
  assert.equal(overlaps({...l,id:'teacher1',student_id:'',teacher_ids:['t']},{...l,id:'teacher2',student_id:'',employee_id:'e2',teacher_ids:['t']}),true);
 });
+
+import {needsReport} from '../lib/gx/domain.ts';
+test('meetings never appear in pending reports, regardless of participants or completion',()=>{
+ for(const status of ['scheduled','completed','cancelled'] as const)for(const support_employee_ids of [[],['other']])assert.equal(needsReport({...l,work_kind:'meeting',status,support_employee_ids},Date.parse(l.ends_at)+1),false);
+ for(const work_kind of ['report','therapy','consultation','consultation_therapy'] as const)assert.equal(needsReport({...l,work_kind},Date.parse(l.ends_at)+1),true);
+ assert.equal(needsReport({...l,work_kind:'report'},Date.parse(l.starts_at)),false);
+});

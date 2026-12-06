@@ -1,3 +1,4 @@
+import {EmployeeWorkDelete} from './employee-work-delete';
 import {useCallback,useEffect,useState} from 'react';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {Data,Lesson,Profile} from '@/lib/gx/types';
@@ -8,7 +9,7 @@ import {WorkReport} from './work-report';
 import {LegacyWorkReport} from './legacy-work-report';
 import {Field} from './shared';
 
-export function WorkDetail({lesson,data,client,user,onDone,openStudent}:{lesson:Lesson;data:Data;client:SupabaseClient|null;user:Profile|null;onDone:()=>Promise<void>;openStudent:(id:string)=>void}){
+export function WorkDetail({lesson,data,client,user,onDone,onDeleted,openStudent}:{lesson:Lesson;data:Data;client:SupabaseClient|null;user:Profile|null;onDone:()=>Promise<void>;onDeleted?:()=>Promise<void>;openStudent:(id:string)=>void}){
  const [error,setError]=useState(''),[busy,setBusy]=useState(false),[cancelOpen,setCancelOpen]=useState(false),[cancelReason,setCancelReason]=useState('');
  const [completionIds,setCompletionIds]=useState<string[]|null>(null);
  const own=lesson.employee_id===user?.employee_id&&!multiParticipantWork(lesson)&&!lesson.primary_pending;
@@ -52,5 +53,6 @@ export function WorkDetail({lesson,data,client,user,onDone,openStudent}:{lesson:
  {canComplete&&<button className="btn" disabled={busy||(multiCompletion&&completionIds?.includes(user?.employee_id||''))} onClick={()=>{const message=multiCompletion?'Xác nhận hoàn thành phần việc của bạn? Lịch chỉ chuyển thành Hoàn thành khi tất cả nhân sự đã xác nhận.':'Xác nhận hoàn thành và cộng giờ làm?';if(confirm(message))void runAction('complete');}}>{multiCompletion?'Xác nhận hoàn thành phần việc':'Xác nhận hoàn thành'}</button>}
  {canCancel&&!cancelOpen&&<button className="btn danger" disabled={busy} onClick={()=>{setCancelReason('');setCancelOpen(true);}}>Hủy lịch</button>}
  {canCancel&&cancelOpen&&<div className="repeat-box"><Field label="Lý do hủy *"><textarea required maxLength={2000} disabled={busy} value={cancelReason} onChange={e=>setCancelReason(e.target.value)}/></Field><div className="row"><button type="button" className="btn" disabled={busy} onClick={()=>setCancelOpen(false)}>Không hủy</button><button type="button" className="btn danger" disabled={busy||!cancelReason.trim()} onClick={()=>{if(confirm('Hủy lịch này? Lịch sẽ không được tính giờ làm.'))void runAction('cancel',cancelReason.trim());}}>Xác nhận hủy</button></div></div>}
+ {client&&user?.role==='employee'&&<EmployeeWorkDelete lesson={lesson} lessons={data.lessons} client={client} user={user} disabled={busy} onDeleted={onDeleted||onDone}/>}
  {error&&<p className="error" role="alert">{error}</p>}</section>;
 }

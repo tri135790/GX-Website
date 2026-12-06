@@ -347,6 +347,66 @@ for(const skipped016 of [false,true]){
 }
 console.log('PASS 020: only own other work, notes/series, forbidden types, disabled accounts, atomic batches, admin creation and skipped-016 upgrade');
 
+
+// Creator attribution starts at 021; historical ownership never grants deletion.
+await db.exec('reset role');await db.exec(await readFile(new URL('021_employee_work_deletion.sql',dir),'utf8'));
+assert.equal((await lessonRow(otherWork)).created_by,null);
+const deletionSnapshot=async(anchor,scope='one')=>(await db.query(`select id,version,coalesce(created_by=$3::uuid and employee_id=$4::uuid,false) deletable from public.lessons where ($2='one' and id=$1::uuid) or ($2='future' and series_id=(select series_id from public.lessons where id=$1::uuid) and starts_at>=(select starts_at from public.lessons where id=$1::uuid)) order by id`,[anchor,scope,staff,employee])).rows;
+const deleteOwn=(anchor,scope,snapshot)=>db.query('select public.employee_delete_work($1,$2,$3::jsonb)',[anchor,scope,JSON.stringify(snapshot)]);
+await login(staff);
+await assert.rejects(()=>deleteOwn(otherWork,'one',[]),e=>e.code==='42501');
+const ownDelete=[1,8,15,22].map(day=>task(`2027-06-${String(day).padStart(2,'0')}`,{note:'Delete fixture'}).record);
+await createWork(ownDelete);
+for(const row of ownDelete)assert.equal((await lessonRow(row.id)).created_by,staff);
+assert.equal((await workspace()).lessons.find(l=>l.id===ownDelete[0].id).created_by,staff);
+await assert.rejects(()=>createWork([task('2027-06-29',{created_by:staff}).record]),e=>e.code==='42501');
+await login(admin);
+const adminCreated=task('2027-06-23',{series_id:(await lessonRow(ownDelete[0].id)).series_id}).record;
+await save([change('lessons',adminCreated)]);
+assert.equal((await lessonRow(adminCreated.id)).created_by,admin);
+await assert.rejects(async()=>save([change('lessons',{...(await lessonRow(adminCreated.id)),created_by:staff})]),e=>e.code==='42501');
+await assert.rejects(()=>save([change('lessons',task('2027-06-29',{created_by:staff}).record)]),e=>e.code==='42501');
+await save([change('lessons',{...(await lessonRow(ownDelete[2].id)),employee_id:otherEmployee})]);
+await save([change('lessons',{...(await lessonRow(ownDelete[1].id)),status:'completed',actual_minutes:60})]);
+await login(staff);
+await assert.rejects(()=>deleteOwn(adminCreated.id,'one',[]),e=>e.code==='42501');
+await assert.rejects(()=>deleteOwn(ownDelete[2].id,'one',[]),e=>e.code==='42501');
+let delSnap=await deletionSnapshot(ownDelete[1].id,'future');
+assert.equal(delSnap.filter(l=>l.deletable).length,2);
+await login(admin);await save([change('lessons',{...(await lessonRow(ownDelete[3].id)),note:'Changed after preview'})]);
+await login(staff);await assert.rejects(()=>deleteOwn(ownDelete[1].id,'future',delSnap),e=>e.code==='40001');
+delSnap=await deletionSnapshot(ownDelete[1].id,'future');
+await login(admin);const added=task('2027-06-24',{series_id:(await lessonRow(ownDelete[0].id)).series_id}).record;await save([change('lessons',added)]);
+await login(staff);await assert.rejects(()=>deleteOwn(ownDelete[1].id,'future',delSnap),e=>e.code==='40001');
+delSnap=await deletionSnapshot(ownDelete[1].id,'future');
+await assert.rejects(()=>deleteOwn(ownDelete[1].id,'future',delSnap.map(l=>({...l,deletable:true}))),e=>e.code==='40001');
+for(const uid of [otherStaff,user]){await login(uid);await assert.rejects(()=>deleteOwn(ownDelete[1].id,'future',delSnap),e=>e.code==='42501');}
+await db.exec('reset role');await db.exec('set role anon');await assert.rejects(()=>deleteOwn(ownDelete[1].id,'future',delSnap),e=>e.code==='42501');
+await db.exec('reset role');await db.exec('begin');await db.query('update public.profiles set active=false where id=$1',[staff]);await login(staff);await assert.rejects(()=>deleteOwn(ownDelete[1].id,'future',delSnap),e=>e.code==='42501');await db.exec('rollback');
+await login(staff);await deleteOwn(ownDelete[1].id,'future',delSnap);
+for(const n of [1,3])assert.equal(await lessonRow(ownDelete[n].id),undefined);
+for(const lid of [ownDelete[0].id,ownDelete[2].id,adminCreated.id,added.id])assert.ok(await lessonRow(lid));
+await login(admin);
+assert.ok((await db.query("select id from public.audit_log where actor=$1 and record_id=$2 and operation='DELETE'",[staff,ownDelete[1].id])).rows.length);
+// Reports protected by RESTRICT are removed explicitly; shared weekly notes survive.
+await save([change('lessons',{...(await lessonRow(ownDelete[0].id)),work_kind:'therapy',student_id:student,location_id:room})]);
+await put(ownDelete[0].id,'therapy',employee,0,'submit',{content:'Report to delete'});
+await db.query("select public.update_my_work($1,$2,'complete','')",[ownDelete[0].id,(await lessonRow(ownDelete[0].id)).version]);
+const weeklyBefore=(await db.query('select count(*)::int n from public.student_weekly_notes')).rows[0].n;
+await login(staff);await deleteOwn(ownDelete[0].id,'one',await deletionSnapshot(ownDelete[0].id));
+assert.equal(await lessonRow(ownDelete[0].id),undefined);
+assert.equal((await db.query('select count(*)::int n from public.lesson_work_reports where lesson_id=$1',[ownDelete[0].id])).rows[0].n,0);
+assert.equal((await db.query('select count(*)::int n from public.student_weekly_notes')).rows[0].n,weeklyBefore);
+await login(admin);assert.ok((await db.query("select id from public.audit_log where actor=$1 and entity='lesson_work_reports' and operation='DELETE'",[staff])).rows.length);
+await login(staff);const cancelDelete=task('2027-07-01').record,consultDelete=task('2027-07-02').record;
+await createWork([cancelDelete,consultDelete]);await login(admin);
+await save([change('lessons',{...(await lessonRow(cancelDelete.id)),status:'cancelled',reason:'Test cancelled deletion'}),change('lessons',{...(await lessonRow(consultDelete.id)),work_kind:'consultation',student_id:student,location_id:room})]);
+await put(consultDelete.id,'consultation',null,0,'submit',{general:'Shared report linked to deleted lesson'});
+await login(staff);await deleteOwn(cancelDelete.id,'one',await deletionSnapshot(cancelDelete.id));await deleteOwn(consultDelete.id,'one',await deletionSnapshot(consultDelete.id));
+assert.equal(await lessonRow(cancelDelete.id),undefined);assert.equal(await lessonRow(consultDelete.id),undefined);
+assert.equal((await db.query('select count(*)::int n from public.consultation_reports where lesson_id=$1',[consultDelete.id])).rows[0].n,0);
+console.log('PASS 021: immutable creators, historical/admin/reassigned protection, completed deletion, series snapshots, role guards, report cleanup and audit');
+
 await db.close();
 // Also validate the complete migration chain against an empty database.
 const fresh=new PGlite({extensions:{btree_gist}});
@@ -354,7 +414,7 @@ await fresh.exec(`create role anon;create role authenticated;create schema auth;
 create function auth.uid() returns uuid language sql as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
 create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,last_sign_in_at timestamptz,raw_user_meta_data jsonb default '{}'::jsonb);`);
 for(const file of (await readdir(dir)).filter(f=>f.endsWith('.sql')).sort())await fresh.exec(await readFile(new URL(file,dir),'utf8'));
-console.log('PASS migrations 001–020 on empty database');await fresh.close();
+console.log('PASS migrations 001–021 on empty database');await fresh.close();
 const withoutOldRpc=new PGlite({extensions:{btree_gist}});
 await withoutOldRpc.exec(`create role anon;create role authenticated;create schema auth;grant usage on schema auth to authenticated,anon;
 create function auth.uid() returns uuid language sql as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
