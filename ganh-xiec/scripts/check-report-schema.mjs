@@ -6,9 +6,9 @@ export async function checkReportSchema(url,key,fetcher=fetch){
  const response=await fetcher(`${url.replace(/\/$/,'')}/rest/v1/rpc/report_schema_version`,{
   method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(15000),
  });
- if(!response.ok)throw Error('Apply migration 021_employee_work_deletion.sql before deploying this frontend.');
+ if(!response.ok)throw Error('Apply migration 022_other_hours_and_rich_reports.sql before deploying this frontend.');
  const version=await response.json();
- if(typeof version!=='number'||version<21)throw Error('The report database schema must be version 21 or newer.');
+ if(typeof version!=='number'||version<22)throw Error('The report database schema must be version 22 or newer.');
  return version;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){

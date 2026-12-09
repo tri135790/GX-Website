@@ -1,3 +1,4 @@
+import {useLessonClock} from '@/lib/gx/use-lesson-clock';
 import {refreshGate} from '@/lib/gx/refresh-gate';
 import { FamilyPage } from './family-page';
 import { DirectoryPage } from './directory-page';
@@ -47,6 +48,7 @@ export function EmployeeApp({client,user}:{client:SupabaseClient;user:Profile}){
     },[client,range.start,range.end,user.employee_id]);
     useEffect(()=>{void refresh().catch(()=>{});const focus=()=>void refresh().catch(()=>{});const visible=()=>{if(document.visibilityState==='visible')focus();};window.addEventListener('focus',focus);document.addEventListener('visibilitychange',visible);const timer=setInterval(focus,30000);return()=>{++sequence.current;refreshGate.remove(refresh);clearInterval(timer);window.removeEventListener('focus',focus);document.removeEventListener('visibilitychange',visible);};},[refresh]);
     const onRange=useCallback((start:string,end:string)=>setRange(r=>r.start===start&&r.end===end?r:{start,end}),[]);
+    useLessonClock(workspace.lessons);
     const fullData={...calendarData(workspace,rows),students:workspace.students,lessons:workspace.lessons};
     const employee=workspace.employees.find(e=>e.id===employeeId);
     const student=workspace.students.find(s=>s.id===studentId);
@@ -54,8 +56,8 @@ export function EmployeeApp({client,user}:{client:SupabaseClient;user:Profile}){
     const summary=rows.find(l=>l.id===lessonId);
     const studentName=(id:string)=>workspace.students.find(s=>s.id===id)?.name||rows.find(l=>l.student_id===id)?.student_name||'Học sinh';
     const projection=(table:EmployeeEdit['table'],record:any):EmployeeEdit=>{
-        const keys=table==='students'?['id','version','notes']:table==='goals'?['id','version','student_id','title','status']:table==='lessons'?['id','version','content','note']:['id','version','student_id','week_start','progress','challenges','next_steps','goal_snapshot'];
-        return {table,record:Object.fromEntries(keys.map(k=>[k,record[k]]))};
+        const keys=table==='students'?['id','version','notes']:table==='goals'?['id','version','student_id','title','status']:table==='lessons'?['id','version','content','note','formats']:['id','version','student_id','week_start','progress','challenges','next_steps','goal_snapshot'];
+        return {table,record:Object.fromEntries(keys.map(k=>[k,k==='formats'?(record.formats?.note?{note:record.formats.note}:{}):record[k]]))};
     };
     return <AppShell page={page} go={p=>{setPage(p);setStudentId(null);setEmployeeId(null);}} user={user} demo={false} help={()=>setHelp(true)} setup={()=>{}} logout={()=>{void client.auth.signOut();}}>
         {error&&<div className="error" role="alert">{error}<button className="btn" onClick={()=>void refresh().catch(()=>{})}>Tải lại</button></div>}
@@ -68,7 +70,7 @@ export function EmployeeApp({client,user}:{client:SupabaseClient;user:Profile}){
 
         </>}
         {creating&&<Modal title="Thêm giờ làm" close={()=>{if(!busy)setCreating(null);}}><WorkForm staffMode record={creating} employeeId={user.employee_id||undefined} data={employeeWorkChoices(fullData,user.employee_id)} busy={busy} save={async changes=>{setBusy(true);try{const {error}=await client.rpc('employee_create_work',{p_records:changes.map(c=>c.record)});if(error)throw Error(error.code==='23P01'?'Nhân sự hoặc học sinh đã có lịch trùng giờ.':error.message);await refresh();setCreating(null);setNotice('Đã lưu giờ làm.');}finally{setBusy(false);}}}/></Modal>}
-        {help&&<Modal title="Quyền nhân sự" close={()=>setHelp(false)}><p>Bạn xem được toàn bộ lịch, hồ sơ nhân sự, học sinh, giáo viên khách hàng và thông tin phụ huynh liên quan. Quyền cập nhật vẫn giới hạn theo phân công hiện hành. Bạn cập nhật lưu ý tuần và báo cáo tư vấn để chia sẻ ngay với phụ huynh; chỉ ghi nội dung/note buổi mình dạy. Bạn chỉ được tự thêm giờ làm loại Khác cho chính mình, có thể nhập ghi chú và lặp hằng tuần; giờ chỉ được cộng khi lịch hoàn thành. Với lịch Tư vấn/Trị liệu chỉ có một nhân sự, bạn được hủy khi nhập lý do. Với lịch Tư vấn & Trị liệu nhiều người, mỗi người xác nhận phần việc; lịch hoàn thành khi tất cả xác nhận. Admin vẫn có thể điều chỉnh hoặc hoàn tất lịch theo quyền quản lý.</p></Modal>}
+        {help&&<Modal title="Quyền nhân sự" close={()=>setHelp(false)}><p>Bạn xem được toàn bộ lịch, hồ sơ nhân sự, học sinh, giáo viên khách hàng và thông tin phụ huynh liên quan. Quyền cập nhật vẫn giới hạn theo phân công hiện hành. Bạn cập nhật lưu ý tuần và báo cáo tư vấn để chia sẻ ngay với phụ huynh; chỉ ghi nội dung/note buổi mình dạy. Bạn chỉ được tự thêm giờ làm loại Khác cho chính mình, có thể nhập ghi chú và lặp hằng tuần; giờ Khác tự được cộng khi lịch kết thúc, không cần nộp báo cáo. Với lịch Tư vấn/Trị liệu chỉ có một nhân sự, bạn được hủy khi nhập lý do. Với lịch Tư vấn & Trị liệu nhiều người, mỗi người xác nhận phần việc; lịch hoàn thành khi tất cả xác nhận. Admin vẫn có thể điều chỉnh hoặc hoàn tất lịch theo quyền quản lý.</p></Modal>}
         {lessonId&&(lesson||summary)&&!edit&&<Modal title={(lesson||summary)!.student_id?studentName((lesson||summary)!.student_id):'Giờ làm'} close={()=>{setLessonId(null);void refresh().catch(()=>{});}}>
           {lesson?<><WorkDetail lesson={lesson} data={fullData} client={client} user={user} onDone={refresh} onDeleted={async()=>{setLessonId(null);await refresh();}} openStudent={id=>{setLessonId(null);setPage('students');setStudentTab('progress');setStudentId(id);}}/>
           {lesson.employee_id===user.employee_id&&employeeCanEditStudent(workspace,user.employee_id,lesson.student_id)&&<button className="btn" onClick={()=>setEdit(projection('lessons',lesson))}>Cập nhật nội dung và ghi chú</button>}</>:<p>Chưa tải được chi tiết buổi.</p>}

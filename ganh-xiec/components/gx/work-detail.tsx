@@ -1,15 +1,19 @@
+import {useLessonClock} from '@/lib/gx/use-lesson-clock';
+import {RichText} from './rich-text';
 import {EmployeeWorkDelete} from './employee-work-delete';
 import {useCallback,useEffect,useState} from 'react';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {Data,Lesson,Profile} from '@/lib/gx/types';
 import {statusNames} from '@/lib/gx/types';
-import {hasParticipant,participantIds,dateText,timeText,multiParticipantWork} from '@/lib/gx/domain';
+import {hasParticipant,participantIds,effectiveLesson,dateText,timeText,multiParticipantWork} from '@/lib/gx/domain';
 import {roleReportsEnabled} from '@/lib/gx/role-reports';
 import {WorkReport} from './work-report';
 import {LegacyWorkReport} from './legacy-work-report';
 import {Field} from './shared';
 
-export function WorkDetail({lesson,data,client,user,onDone,onDeleted,openStudent}:{lesson:Lesson;data:Data;client:SupabaseClient|null;user:Profile|null;onDone:()=>Promise<void>;onDeleted?:()=>Promise<void>;openStudent:(id:string)=>void}){
+export function WorkDetail({lesson:original,data,client,user,onDone,onDeleted,openStudent,hideOtherNote=false}:{lesson:Lesson;data:Data;client:SupabaseClient|null;user:Profile|null;onDone:()=>Promise<void>;hideOtherNote?:boolean;onDeleted?:()=>Promise<void>;openStudent:(id:string)=>void}){
+ const now=useLessonClock([original]);
+ const lesson=effectiveLesson(original,now);
  const [error,setError]=useState(''),[busy,setBusy]=useState(false),[cancelOpen,setCancelOpen]=useState(false),[cancelReason,setCancelReason]=useState('');
  const [completionIds,setCompletionIds]=useState<string[]|null>(null);
  const own=lesson.employee_id===user?.employee_id&&!multiParticipantWork(lesson)&&!lesson.primary_pending;
@@ -47,12 +51,12 @@ export function WorkDetail({lesson,data,client,user,onDone,onDeleted,openStudent
   }catch(e){setError(e instanceof Error?e.message:(e as {message?:string})?.message||'Không cập nhật được lịch.');}
   finally{setBusy(false);}
  }
- return <section><p>{lesson.student_id&&<button className="btn" onClick={()=>openStudent(lesson.student_id)}>{data.students.find(s=>s.id===lesson.student_id)?.name||'Hồ sơ học sinh'}</button>}</p><p>{dateText(lesson.starts_at)} · {timeText(lesson.starts_at)}–{timeText(lesson.ends_at)}</p><p>{lesson.location} · {statusNames[lesson.status]}</p><p>Tư vấn viên: {participantIds(lesson).filter(id=>lesson.work_kind==='consultation'||lesson.participant_roles?.[id]==='consultation').map(id=>data.employees.find(e=>e.id===id)?.name||'Nhân sự').join(', ')||'—'}</p><p>Người tham gia: {participants.map(id=>data.employees.find(e=>e.id===id)?.name||'Nhân sự').join(', ')}</p>{/^https?:\/\//i.test(lesson.meeting_url||'')&&<a href={lesson.meeting_url} target="_blank" rel="noopener noreferrer">Mở lớp học</a>}<p className="employee-note">{lesson.content}</p><p className="employee-note">{lesson.note}</p>
- {roleReportsEnabled(lesson)?<WorkReport lesson={lesson} client={client} employees={data.employees} onDone={onDone}/>:client&&own&&lesson.status!=='cancelled'&&lesson.work_kind!=='leave'&&lesson.work_kind!=='meeting'?<LegacyWorkReport lesson={lesson} client={client} onDone={onDone}/>:<p className="employee-note">{lesson.report_content}</p>}
+ return <section><p>{lesson.student_id&&<button className="btn" onClick={()=>openStudent(lesson.student_id)}>{data.students.find(s=>s.id===lesson.student_id)?.name||'Hồ sơ học sinh'}</button>}</p><p>{dateText(lesson.starts_at)} · {timeText(lesson.starts_at)}–{timeText(lesson.ends_at)}</p><p>{lesson.location} · {statusNames[lesson.status]}</p><p>Tư vấn viên: {participantIds(lesson).filter(id=>lesson.work_kind==='consultation'||lesson.participant_roles?.[id]==='consultation').map(id=>data.employees.find(e=>e.id===id)?.name||'Nhân sự').join(', ')||'—'}</p><p>Người tham gia: {participants.map(id=>data.employees.find(e=>e.id===id)?.name||'Nhân sự').join(', ')}</p>{/^https?:\/\//i.test(lesson.meeting_url||'')&&<a href={lesson.meeting_url} target="_blank" rel="noopener noreferrer">Mở lớp học</a>}<p className="employee-note">{lesson.content}</p>{lesson.work_kind!=='report'&&<RichText text={lesson.note} doc={lesson.formats?.note}/>}
+ {lesson.work_kind==='report'?null:roleReportsEnabled(lesson)?<WorkReport lesson={lesson} client={client} employees={data.employees} onDone={onDone}/>:client&&own&&lesson.status!=='cancelled'&&lesson.work_kind!=='leave'&&lesson.work_kind!=='meeting'?<LegacyWorkReport lesson={lesson} client={client} onDone={onDone}/>:<RichText text={lesson.report_content} doc={lesson.formats?.report_content}/>}
  {multiCompletion&&lesson.status!=='cancelled'&&<div className="repeat-box" aria-live="polite"><strong>Tiến độ xác nhận hoàn thành</strong>{completionIds===null?<p role="status">Đang tải tiến độ…</p>:<><p>{completionIds.length} / {participants.length} nhân sự đã xác nhận</p><p>{participants.map(id=>`${data.employees.find(e=>e.id===id)?.name||'Nhân sự'}: ${completionIds.includes(id)?'Đã xác nhận':'Chưa xác nhận'}`).join(' · ')}</p>{lesson.status==='completed'&&completionIds.length<participants.length&&<p>Lịch đã được quản lý hoàn tất.</p>}{assigned&&completionIds.includes(user?.employee_id||'')&&<p>Bạn đã xác nhận phần việc của mình.</p>}</>}</div>}
  {canComplete&&<button className="btn" disabled={busy||(multiCompletion&&completionIds?.includes(user?.employee_id||''))} onClick={()=>{const message=multiCompletion?'Xác nhận hoàn thành phần việc của bạn? Lịch chỉ chuyển thành Hoàn thành khi tất cả nhân sự đã xác nhận.':'Xác nhận hoàn thành và cộng giờ làm?';if(confirm(message))void runAction('complete');}}>{multiCompletion?'Xác nhận hoàn thành phần việc':'Xác nhận hoàn thành'}</button>}
  {canCancel&&!cancelOpen&&<button className="btn danger" disabled={busy} onClick={()=>{setCancelReason('');setCancelOpen(true);}}>Hủy lịch</button>}
  {canCancel&&cancelOpen&&<div className="repeat-box"><Field label="Lý do hủy *"><textarea required maxLength={2000} disabled={busy} value={cancelReason} onChange={e=>setCancelReason(e.target.value)}/></Field><div className="row"><button type="button" className="btn" disabled={busy} onClick={()=>setCancelOpen(false)}>Không hủy</button><button type="button" className="btn danger" disabled={busy||!cancelReason.trim()} onClick={()=>{if(confirm('Hủy lịch này? Lịch sẽ không được tính giờ làm.'))void runAction('cancel',cancelReason.trim());}}>Xác nhận hủy</button></div></div>}
  {client&&user?.role==='employee'&&<EmployeeWorkDelete lesson={lesson} lessons={data.lessons} client={client} user={user} disabled={busy} onDeleted={onDeleted||onDone}/>}
- {error&&<p className="error" role="alert">{error}</p>}</section>;
+ {error&&<p className="error" role="alert">{error}</p>}{!hideOtherNote&&lesson.work_kind==='report'&&<section className="work-final-note"><h3>Ghi chú</h3><RichText text={lesson.note} doc={lesson.formats?.note} empty="Chưa có ghi chú"/></section>}</section>;
 }

@@ -407,6 +407,7 @@ assert.equal(await lessonRow(cancelDelete.id),undefined);assert.equal(await less
 assert.equal((await db.query('select count(*)::int n from public.consultation_reports where lesson_id=$1',[consultDelete.id])).rows[0].n,0);
 console.log('PASS 021: immutable creators, historical/admin/reassigned protection, completed deletion, series snapshots, role guards, report cleanup and audit');
 
+await (await import('./rich-reports-database.mjs')).checkRichReports({db,login,admin,staff,user,employee,student,room,save,change});
 await db.close();
 // Also validate the complete migration chain against an empty database.
 const fresh=new PGlite({extensions:{btree_gist}});
@@ -414,7 +415,7 @@ await fresh.exec(`create role anon;create role authenticated;create schema auth;
 create function auth.uid() returns uuid language sql as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
 create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,last_sign_in_at timestamptz,raw_user_meta_data jsonb default '{}'::jsonb);`);
 for(const file of (await readdir(dir)).filter(f=>f.endsWith('.sql')).sort())await fresh.exec(await readFile(new URL(file,dir),'utf8'));
-console.log('PASS migrations 001–021 on empty database');await fresh.close();
+console.log('PASS migrations 001–022 on empty database');await fresh.close();
 const withoutOldRpc=new PGlite({extensions:{btree_gist}});
 await withoutOldRpc.exec(`create role anon;create role authenticated;create schema auth;grant usage on schema auth to authenticated,anon;
 create function auth.uid() returns uuid language sql as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;

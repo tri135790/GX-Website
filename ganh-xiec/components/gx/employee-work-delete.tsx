@@ -1,16 +1,18 @@
+import {useLessonClock} from '@/lib/gx/use-lesson-clock';
 import {useState} from 'react';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {Lesson,Profile} from '@/lib/gx/types';
-import {hours} from '@/lib/gx/domain';
+import {hours,effectiveLesson} from '@/lib/gx/domain';
 import {canEmployeeDeleteWork,employeeWorkDeleteSnapshot,type DeleteScope} from '@/lib/gx/work-deletion';
 import {Field} from './shared';
 
 export function EmployeeWorkDelete({lesson,lessons,client,user,disabled,onDeleted}:{lesson:Lesson;lessons:Lesson[];client:SupabaseClient;user:Profile;disabled:boolean;onDeleted:()=>Promise<void>}){
+ useLessonClock(lessons);
  const [scope,setScope]=useState<DeleteScope>('one'),[busy,setBusy]=useState(false),[error,setError]=useState('');
  if(!canEmployeeDeleteWork(lesson,user))return null;
  const snapshot=employeeWorkDeleteSnapshot(lessons,lesson,scope,user);
  const ids=new Set(snapshot.filter(l=>l.deletable).map(l=>l.id));
- const removed=lessons.filter(l=>ids.has(l.id));
+ const removed=lessons.filter(l=>ids.has(l.id)).map(l=>effectiveLesson(l));
  const completed=removed.filter(l=>l.status==='completed');
  const lostMinutes=completed.reduce((sum,l)=>sum+l.actual_minutes,0);
  async function remove(){

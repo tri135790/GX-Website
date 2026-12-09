@@ -1,9 +1,9 @@
-import { allowsParticipants } from './domain.ts';
+import { allowsParticipants, effectiveLesson } from './domain.ts';
 import type { Lesson } from './types';
 export type DeleteScope = 'one' | 'future';
 export type DeleteSnapshot = { id: string; version: number; deletable: boolean }[];
 export function canDeleteWork(l: Lesson, now = Date.now()): boolean {
- return l.status !== 'completed' && !(l.actual_minutes > 0);
+ const current=effectiveLesson(l,now);return current.status !== 'completed' && !(current.actual_minutes > 0);
 }
 export function workDeleteSnapshot(list: Lesson[], anchor: Lesson, scope: DeleteScope, now = Date.now()): DeleteSnapshot {
  return list.filter(l => scope === 'future' && anchor.series_id

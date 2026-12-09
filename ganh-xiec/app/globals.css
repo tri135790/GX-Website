@@ -62,3 +62,14 @@
 .assessment-history { padding: 20px; }
 .assessment-history p { margin: 12px 0; line-height: 1.7; }
 @media(max-width:700px) { .student-profile .tabs { row-gap: 0; } }
+
+.rich-text { overflow-wrap:anywhere; white-space:pre-wrap; }
+.rich-text p { margin:.45rem 0; }
+.rich-text a { text-decoration:underline; color:var(--primary,#166534); }
+.rich-editor { width:100%; min-width:0; border:1px solid #b8c4bb; border-radius:8px; overflow:hidden; }
+.rich-toolbar { display:flex; flex-wrap:wrap; gap:4px; padding:6px; background:#f4f7f4; }
+.rich-toolbar button { padding:5px 9px; border:1px solid #ccd5ce; border-radius:4px; background:white; color:#183421; cursor:pointer; }
+.rich-editor [role=textbox] { min-height:110px; max-height:420px; overflow:auto; padding:10px; white-space:pre-wrap; overflow-wrap:anywhere; outline-offset:-2px; }
+.rich-editor [aria-disabled=true] { background:#f4f4f4; }
+.report-reading section { margin:1rem 0; }
+.report-reading h4 { margin:0 0 .35rem; }

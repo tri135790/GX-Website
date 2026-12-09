@@ -105,6 +105,19 @@ test('all-day leave permits online work and meetings, preserving other conflicts
 import {needsReport} from '../lib/gx/domain.ts';
 test('meetings never appear in pending reports, regardless of participants or completion',()=>{
  for(const status of ['scheduled','completed','cancelled'] as const)for(const support_employee_ids of [[],['other']])assert.equal(needsReport({...l,work_kind:'meeting',status,support_employee_ids},Date.parse(l.ends_at)+1),false);
- for(const work_kind of ['report','therapy','consultation','consultation_therapy'] as const)assert.equal(needsReport({...l,work_kind},Date.parse(l.ends_at)+1),true);
+ for(const work_kind of ['therapy','consultation','consultation_therapy'] as const)assert.equal(needsReport({...l,work_kind},Date.parse(l.ends_at)+1),true);
  assert.equal(needsReport({...l,work_kind:'report'},Date.parse(l.starts_at)),false);
+});
+
+test('other work accrues exactly at its end without requiring reports, including historical work',()=>{
+ const other:Lesson={...l,work_kind:'report',status:'scheduled',actual_minutes:0};
+ const end=Date.parse(other.ends_at);
+ assert.equal(effectiveLesson(other,end-1).actual_minutes,0);
+ assert.equal(effectiveLesson(other,end).actual_minutes,60);
+ assert.equal(effectiveLesson(other,end).status,'completed');
+ assert.equal(other.status,'scheduled');assert.equal(other.actual_minutes,0);
+ for(const patch of [{primary_pending:true},{employee_id:''},{status:'cancelled' as const}])assert.equal(effectiveLesson({...other,...patch},end).actual_minutes,0);
+ assert.equal(effectiveLesson({...other,status:'completed',actual_minutes:35},end).actual_minutes,35);
+ assert.equal(needsReport(other,end),false);
+ assert.equal(totals([other]).actual,60);
 });
