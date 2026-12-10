@@ -13,7 +13,7 @@ export async function loadEmployee(client:SupabaseClient, start:string, end:stri
         }
     })();
     const [workspace, calendar] = await Promise.all([
-        client.rpc('employee_workspace'),
+        client.rpc('employee_workspace',{p_include_details:false}),
         calendarPromise,
     ]);
     if(workspace.error) throw workspace.error;

@@ -14,12 +14,12 @@ import {ConsultationReportContent} from './consultation-report';
 const noNotes:WeeklyReportNote[]=[];
 type Props={lesson:Lesson;client:SupabaseClient|null;employees?:{id:string;name:string}[];onDone:()=>Promise<void>;readOnly?:boolean;profileReading?:boolean};
 export function WorkReport({lesson,client,employees=[],onDone,readOnly=false,profileReading=false}:Props){
- const request=useRef(0);
+ const request=useRef(0),loadedLesson=useRef(lesson.id);
  const roles=JSON.stringify(lesson.participant_roles||{});
  const [data,setData]=useState<LessonReports|null>(null),[error,setError]=useState('');
  const load=useCallback(async(force=false)=>{if(!force&&refreshGate.blocked){refreshGate.defer(load);return;}refreshGate.remove(load);const generation=refreshGate.generation;const seq=++request.current;if(!client){setData({consultation:null,can_edit_consultation:false,therapy:(lesson.work_kind==='therapy'?[lesson.employee_id]:Object.entries(JSON.parse(roles) as Record<string,string>).filter(([,role])=>role==='therapy').map(([id])=>id)).map(employee_id=>({employee_id,can_edit:false,report:null}))});return;}
  const {data:next,error:failure}=await client.rpc('lesson_reports',{p_lesson:lesson.id});if(seq!==request.current)return;if(!force&&(refreshGate.blocked||generation!==refreshGate.generation)){refreshGate.defer(load);if(!refreshGate.blocked)void load();return;}if(failure){setError(failure.message);return;}setData(next);setError('');},[client,lesson.id,lesson.employee_id,lesson.work_kind,roles]);
- useEffect(()=>{setData(null);setError('');void load();const refresh=()=>void load();window.addEventListener('gx-reports-changed',refresh);return()=>{++request.current;refreshGate.remove(load);window.removeEventListener('gx-reports-changed',refresh);};},[load]);
+ useEffect(()=>{if(loadedLesson.current!==lesson.id){setData(null);loadedLesson.current=lesson.id;}setError('');void load();const refresh=()=>void load();window.addEventListener('gx-reports-changed',refresh);return()=>{++request.current;refreshGate.remove(load);window.removeEventListener('gx-reports-changed',refresh);};},[load,lesson.id]);
  const done=async()=>{await load(true);await onDone();window.dispatchEvent(new Event('gx-reports-changed'));};
  return <section className="repeat-box" aria-label="Báo cáo theo vai trò">{error&&<p className="error" role="alert">{error} <button className="btn" onClick={()=>void load()}>Tải lại</button></p>}{!data&&!error&&<p role="status">Đang tải báo cáo…</p>}{data&&<>
  {consultationEligible(lesson)&&<ReportBlock key={lesson.id+':consultation'} profileReading={profileReading} title="Báo cáo tư vấn" lesson={lesson} report={data.consultation} weeklyNotes={data.weekly_notes} lessonVersion={data.lesson_version} role="consultation" canEdit={!readOnly&&data.can_edit_consultation} client={client} onDone={done}/>}

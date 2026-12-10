@@ -94,6 +94,17 @@ export async function checkRichReports({db,login,admin,staff,user,employee,stude
  from public.lessons l where id=$1`,[id])).rows[0];
  assert.deepEqual(boundary,{at_end:'completed',before_end:'scheduled',recorded:35,pending:0});
  await login(staff);
+ await db.exec('reset role');
+ await db.exec(await readFile(new URL('../supabase/migrations/023_lazy_work_details.sql',import.meta.url),'utf8'));
+ await login(staff);
+ assert.equal((await db.query('select public.report_schema_version() n')).rows[0].n,23);
+ const light=(await db.query('select public.employee_workspace(false) w')).rows[0].w;
+ assert.ok(light.lessons.length);assert.deepEqual(light.weekly,[]);assert.deepEqual(light.teacher_weekly,[]);
+ for(const l of light.lessons)for(const key of ['note','content','formats','report_content','reason','meeting_url'])assert.equal(key in l,false);
+ const detail=(await db.query('select public.work_detail($1) d',[legacy])).rows[0].d;
+ assert.equal(detail.note,'Staff note');assert.ok(detail.formats.note);
+ await login(user);await assert.rejects(()=>db.query('select public.work_detail($1)',[legacy]),e=>e.code==='42501');
+ await login(staff);
  // Employee creation and recurrence keep notes, formats, immutable ownership and atomicity.
  const own=crypto.randomUUID(),own2=crypto.randomUUID();
  const record={...base,id:own,version:0,work_kind:'report',starts_at:'2020-02-01T08:00:00+07:00',ends_at:'2020-02-01T09:00:00+07:00',note:'Own note',formats:{note:doc('Own note')}};

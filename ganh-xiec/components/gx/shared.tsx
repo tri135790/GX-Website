@@ -29,9 +29,9 @@ export function Modal({ title, subtitle, close, children }: {
     subtitle?: string;
     close: () => void;
     children: React.ReactNode;
-}) { const titleId = useId(); const subtitleId = useId(); const root = useRef<HTMLDivElement>(null); const guardedClose=()=>{if(root.current?.querySelector('[data-saving="true"]'))return;if(root.current?.querySelector('[data-unsaved="true"]')&&!confirm('Bỏ các thay đổi chưa lưu?'))return;close();}; const closeRef = useRef(guardedClose); closeRef.current = guardedClose; useEffect(() => { const old = document.activeElement as HTMLElement; const previousOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden'; root.current?.focus(); const handler = (e: KeyboardEvent) => { if (e.key === 'Escape')
+}) { const titleId = useId(); const subtitleId = useId(); const root = useRef<HTMLDivElement>(null); const backdropDown=useRef(false); const guardedClose=()=>{if(root.current?.querySelector('[data-saving="true"]'))return;if(root.current?.querySelector('[data-unsaved="true"]')&&!confirm('Bỏ các thay đổi chưa lưu?'))return;close();}; const closeRef = useRef(guardedClose); closeRef.current = guardedClose; useEffect(() => { const old = document.activeElement as HTMLElement; const previousOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden'; root.current?.focus(); const handler = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.isComposing && e.keyCode!==229)
     closeRef.current(); if (e.key === 'Tab') {
-    const nodes = root.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),a[href],summary,[tabindex="0"]');
+    const nodes = root.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),a[href],summary,[tabindex="0"],[contenteditable="true"]');
     if (!nodes?.length)
         return;
     const visible = Array.from(nodes).filter(n => n.getClientRects().length);
@@ -46,7 +46,7 @@ export function Modal({ title, subtitle, close, children }: {
         e.preventDefault();
         first.focus();
     }
-} }; document.addEventListener('keydown', handler); return () => { document.removeEventListener('keydown', handler); document.body.style.overflow = previousOverflow; if (old?.isConnected) old.focus(); }; }, []); return <div className="overlay" onClick={e => { if (e.target === e.currentTarget)
+} }; document.addEventListener('keydown', handler); return () => { document.removeEventListener('keydown', handler); document.body.style.overflow = previousOverflow; if (old?.isConnected) old.focus(); }; }, []); return <div className="overlay" onPointerDown={e=>{backdropDown.current=e.target===e.currentTarget;}} onClick={e => { if (backdropDown.current && e.target === e.currentTarget)
     guardedClose(); }}><div ref={root} tabIndex={-1} className="modal" role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={subtitle ? subtitleId : undefined}><div className="modal-head"><div><h2 id={titleId}>{title}</h2>{subtitle && <p id={subtitleId}>{subtitle}</p>}</div><button className="icon-button" onClick={guardedClose} aria-label="Đóng"><X size={20}/></button></div><div className="modal-body">{children}</div></div></div>; }
 export function Brand() { return <div className="brand"><img className="brand-logo" src={import.meta.env.BASE_URL+'logo.png'} alt="Gánh Xiếc – Bênh vực tự kỉ"/></div>; }
 export function inputTime(s: string) { return localDate(s) + 'T' + timeText(s); }
