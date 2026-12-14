@@ -6,6 +6,7 @@ export function hasConsultationContent(content:Partial<ReportContent>|null|undef
 export type RoleReport={formats?:RichFormats;id:string;lesson_id:string;version:number;status:'draft'|'submitted';submitted_at:string|null;submitted_by:string|null;updated_by:string|null;updated_at:string;employee_id?:string;role?:'therapy';content?:string;participants?:string;general?:string;theory?:string;practice?:string;gratitude?:string};
 export type WeeklyReportNote={formats?:RichFormats;kind:'student'|'teacher';id:string;name:string;week_start:string;version:number;content:string;can_edit:boolean};
 export type LessonReports={lesson_version?:number;weekly_notes?:WeeklyReportNote[];consultation:RoleReport|null;can_edit_consultation:boolean;therapy:{employee_id:string;can_edit:boolean;report:RoleReport|null}[]};
+export function visibleTherapyReports(reports:LessonReports,profileReading:boolean){return profileReading?[]:reports.therapy;}
 export function roleReportsEnabled(l:Pick<Lesson,'work_kind'>){return ['consultation','therapy','consultation_therapy'].includes(l.work_kind||'');}
 export function weeklyTherapyReports(lessons:Lesson[],reports:RoleReport[],week:string){
  const start=Date.parse(week+'T00:00:00+07:00'),end=start+7*86400000;

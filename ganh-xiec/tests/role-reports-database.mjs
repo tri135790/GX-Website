@@ -408,6 +408,98 @@ assert.equal((await db.query('select count(*)::int n from public.consultation_re
 console.log('PASS 021: immutable creators, historical/admin/reassigned protection, completed deletion, series snapshots, role guards, report cleanup and audit');
 
 await (await import('./rich-reports-database.mjs')).checkRichReports({db,login,admin,staff,user,employee,student,room,save,change});
+
+await db.exec('reset role');
+await db.exec(await readFile(new URL('024_bm_reports_and_other_notes.sql',dir),'utf8'));
+assert.equal((await db.query('select public.report_schema_version() n')).rows[0].n,24);
+const denied=e=>e.code==='42501';
+const conflict=e=>e.code==='40001';
+const bmLesson=task('2090-08-01',{student_id:student,work_kind:'therapy',bm:true,mode:'offline',location_id:room}).record;
+await login(admin);
+await save([change('lessons',bmLesson)]);
+await login(user);
+const parentCalendar=(await db.query('select public.parent_workspace() value')).rows[0].value;
+assert.equal(parentCalendar.lessons.find(l=>l.id===bmLesson.id).bm,true);
+const initialBm=await load(bmLesson.id);
+assert.equal(initialBm.consultation,null);
+assert.equal(initialBm.can_edit_consultation,false);
+assert.equal('weekly_notes' in initialBm,false);
+assert.deepEqual(initialBm.therapy,[{employee_id:employee,can_edit:true,report:null}]);
+await put(bmLesson.id,'therapy',employee,0,'draft',{content:'Ghi chú của phụ huynh'});
+const parentDraft=(await load(bmLesson.id)).therapy[0].report;
+assert.equal(parentDraft.updated_by,user);
+assert.equal(parentDraft.status,'draft');
+await login(staff);
+assert.equal((await load(bmLesson.id)).therapy[0].report.id,parentDraft.id);
+await put(bmLesson.id,'therapy',employee,parentDraft.version,'draft',{content:'Bổ sung của nhân sự'});
+await login(user);
+await assert.rejects(()=>put(bmLesson.id,'therapy',employee,parentDraft.version,'submit',{content:'Dữ liệu cũ'}),conflict);
+const staffDraft=(await load(bmLesson.id)).therapy[0].report;
+assert.equal(staffDraft.content,'Bổ sung của nhân sự');
+await assert.rejects(()=>put(bmLesson.id,'therapy',employee,staffDraft.version,'submit',{content:'   '}),/Nhập nội dung/);
+await assert.rejects(()=>put(bmLesson.id,'therapy',otherEmployee,0,'draft',{content:'Nhân sự khác'}),denied);
+await assert.rejects(()=>put(bmLesson.id,'consultation',null,0,'draft',{general:'Tư vấn'}),denied);
+await assert.rejects(()=>load(therapy),denied);
+await assert.rejects(()=>put(therapy,'therapy',employee,0,'draft',{content:'Trị liệu thường'}),denied);
+await put(bmLesson.id,'therapy',employee,staffDraft.version,'submit',{content:'Báo cáo dùng chung'});
+const submitted=(await load(bmLesson.id)).therapy[0].report;
+assert.equal(submitted.id,parentDraft.id);
+assert.equal(submitted.submitted_by,user);
+assert.equal(submitted.status,'submitted');
+assert.equal((await db.query('select id from public.lesson_work_reports where lesson_id=$1',[bmLesson.id])).rows.length,0);
+await login(user2);
+assert.equal((await load(bmLesson.id)).therapy[0].report.id,submitted.id);
+await login(user3);
+await assert.rejects(()=>load(bmLesson.id),denied);
+await assert.rejects(()=>put(bmLesson.id,'therapy',employee,submitted.version,'draft',{content:'Sai liên kết'}),denied);
+await db.exec('reset role');
+await db.query('delete from public.families where parent_id=$1 and student_id=$2',[parent2,student]);
+await login(user2);
+await assert.rejects(()=>load(bmLesson.id),denied);
+await assert.rejects(()=>put(bmLesson.id,'therapy',employee,submitted.version,'draft',{content:'Đã gỡ liên kết'}),denied);
+await login(admin);
+assert.equal((await load(bmLesson.id)).therapy[0].report.content,'Báo cáo dùng chung');
+await save([change('lessons',{...(await lessonRow(bmLesson.id)),status:'cancelled',reason:'Đổi lịch'})]);
+await login(user);
+const cancelledBm=(await load(bmLesson.id)).therapy[0];
+assert.equal(cancelledBm.can_edit,false);
+assert.equal(cancelledBm.report.id,submitted.id);
+await assert.rejects(()=>put(bmLesson.id,'therapy',employee,submitted.version,'draft',{content:'Buổi đã hủy'}),denied);
+
+const updateNote=record=>db.query("select public.employee_save('lessons',$1::jsonb)",[JSON.stringify(record)]);
+const [upcoming,elapsed,completed,cancelled]=['2090-08-02','2020-02-10','2020-02-11','2090-08-03'].map(day=>task(day).record);
+await login(staff);
+await createWork([upcoming,elapsed,completed,cancelled]);
+await login(admin);
+await save([
+ change('lessons',{...(await lessonRow(completed.id)),status:'completed',actual_minutes:45,reason:'Điều chỉnh giờ'}),
+ change('lessons',{...(await lessonRow(cancelled.id)),status:'cancelled',reason:'Đã hủy'}),
+]);
+const lessonHours=async lid=>{
+ const {lessons}=(await db.query('select public.employee_workspace(false) value')).rows[0].value;
+ const {status,actual_minutes:minutes}=lessons.find(l=>l.id===lid);
+ return {status,minutes};
+};
+await login(staff);
+for(const [work,status,minutes] of [[upcoming,'scheduled',0],[elapsed,'completed',60],[completed,'completed',45]]){
+ const before=await lessonRow(work.id);
+ const note='Ghi chú đã cập nhật';
+ const doc={version:1,paragraphs:[[{text:note,bold:true}]]};
+ await updateNote({id:work.id,version:before.version,note,formats:{note:doc}});
+ assert.deepEqual(await lessonRow(work.id),{...before,note,formats:{...before.formats,note:doc},version:before.version+1});
+ assert.deepEqual(await lessonHours(work.id),{status,minutes});
+ await assert.rejects(()=>updateNote({id:work.id,version:before.version,note:'Bản cũ'}),conflict);
+ await assert.rejects(()=>updateNote({id:work.id,version:before.version+1,note:'Ghi chú',content:'Nội dung giả'}),denied);
+ await assert.rejects(()=>updateNote({id:work.id,version:before.version+1,note:'Ghi chú',formats:{report_content:doc}}),/định dạng ghi chú/);
+}
+await assert.rejects(async()=>updateNote({id:cancelled.id,version:(await lessonRow(cancelled.id)).version,note:'Đã hủy'}),denied);
+await assert.rejects(async()=>updateNote({id:otherWork,version:(await lessonRow(otherWork)).version,note:'Lịch cũ'}),denied);
+await login(otherStaff);
+await assert.rejects(async()=>updateNote({id:elapsed.id,version:(await lessonRow(elapsed.id)).version,note:'Người khác'}),denied);
+await login(admin);
+await save([change('lessons',{...(await lessonRow(cancelled.id)),note:'Quản trị chỉnh sửa'})]);
+assert.equal((await lessonRow(cancelled.id)).note,'Quản trị chỉnh sửa');
+console.log('PASS 024: shared BM reports, parent scope and version checks, creator-only Other notes and unchanged work hours');
 await db.close();
 // Also validate the complete migration chain against an empty database.
 const fresh=new PGlite({extensions:{btree_gist}});
@@ -415,7 +507,7 @@ await fresh.exec(`create role anon;create role authenticated;create schema auth;
 create function auth.uid() returns uuid language sql as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
 create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,last_sign_in_at timestamptz,raw_user_meta_data jsonb default '{}'::jsonb);`);
 for(const file of (await readdir(dir)).filter(f=>f.endsWith('.sql')).sort())await fresh.exec(await readFile(new URL(file,dir),'utf8'));
-console.log('PASS migrations 001–023 on empty database');await fresh.close();
+console.log('PASS migrations 001–024 on empty database');await fresh.close();
 const withoutOldRpc=new PGlite({extensions:{btree_gist}});
 await withoutOldRpc.exec(`create role anon;create role authenticated;create schema auth;grant usage on schema auth to authenticated,anon;
 create function auth.uid() returns uuid language sql as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;

@@ -38,6 +38,12 @@ test('therapy BM lessons use the cream BM calendar color',()=>{
  assert.equal(calendarLessonColor({...base,work_kind:'therapy',bm:false} as Lesson),workColors.therapy);
  assert.equal(calendarLessonColor({...base,work_kind:'meeting',bm:true} as Lesson),workColors.meeting);
 });
+test('only BM therapy cards replace the employee with Ba Mẹ',()=>{
+ const therapy={...base,work_kind:'therapy' as const,student_id:'s',starts_at:'2026-11-02T09:00:00+07:00',ends_at:'2026-11-02T10:30:00+07:00'};
+ assert.deepEqual(calendarCardText({...therapy,bm:true},names,'Trị liệu'),{heading:'MIU - Ba Mẹ',time:'09:00–10:30'});
+ assert.equal(calendarCardText({...therapy,bm:false},names,'Trị liệu').heading,'MIU - Mai Anh');
+ assert.equal(calendarCardText(therapy,names,'Trị liệu').heading,'MIU - Mai Anh');
+});
 test('selected wall-clock interval and all-day defaults reach the form unchanged',()=>{
  assert.deepEqual(calendarSelection('2026-11-29T09:00:00Z','2026-11-29T10:30:00Z',false),{starts_at:'2026-11-29T09:00:00+07:00',ends_at:'2026-11-29T10:30:00+07:00'});
  assert.deepEqual(calendarSelection('2026-12-31','2027-01-01',true),{starts_at:'2026-12-31T08:00:00+07:00',ends_at:'2026-12-31T09:00:00+07:00'});

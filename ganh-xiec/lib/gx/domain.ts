@@ -1,4 +1,5 @@
 import type { Lesson, Employee } from './types';
+export function isBmTherapy(lesson: Pick<Lesson,'work_kind'|'bm'>) { return lesson.work_kind==='therapy'&&lesson.bm===true; }
 export function allowsParticipants(kind: Lesson['work_kind']) { return kind==='meeting'||kind==='consultation_therapy'; }
 export function participantIds(l: Pick<Lesson,'employee_id'|'work_kind'|'support_employee_ids'>): string[] { return [...new Set([l.employee_id,...(allowsParticipants(l.work_kind)?l.support_employee_ids||[]:[])])].filter(Boolean); }
 export function hasParticipant(l: Pick<Lesson,'employee_id'|'work_kind'|'support_employee_ids'>, id: string | null | undefined) { return !!id && participantIds(l).includes(id); }

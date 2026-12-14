@@ -36,7 +36,7 @@ export function WorkForm({record,data,save,busy,employeeId,staffMode=false,onDel
   if(staffMode&&kind!=='report')throw Error('Nhân sự chỉ được tự tạo giờ làm loại Khác.');
   if(!primaryChosen)throw Error('Chọn người phụ trách cho lịch cũ.');
   if(record?.status==='completed'&&f.status!=='completed'&&!confirm('Chuyển trạng thái sẽ bỏ giờ đã tính của lịch này. Tiếp tục?'))return;
-  if(!roleReportsEnabled(f)&&f.report_status==='submitted'&&!f.report_content?.trim())throw Error('Nhập nội dung trước khi nộp báo cáo.');
+  if(kind!=='report'&&!roleReportsEnabled(f)&&f.report_status==='submitted'&&!f.report_content?.trim())throw Error('Nhập nội dung trước khi nộp báo cáo.');
   const people=[...new Set(attendees)].sort();
   const selected=[employeeId||(allowsParticipants(kind)?(people.includes(f.employee_id)?f.employee_id:people[0]):f.employee_id)];if(selected.some(id=>!id)||!selected.length)throw Error('Chọn nhân sự.');
   if(kind==='consultation'&&target==='teacher'&&!f.teacher_ids?.length)throw Error('Chọn ít nhất một giáo viên.');

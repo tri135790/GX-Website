@@ -1,5 +1,8 @@
 import {useLessonClock} from '@/lib/gx/use-lesson-clock';
-import {RichText} from './rich-text';
+import {RichEditor,RichText} from './rich-text';
+import {useUnsaved} from '@/lib/gx/use-unsaved';
+import type {RichDocument} from '@/lib/gx/rich-text';
+import {saveEmployee} from '@/lib/gx/employee-client';
 import {EmployeeWorkDelete} from './employee-work-delete';
 import {useCallback,useEffect,useState} from 'react';
 import type {SupabaseClient} from '@supabase/supabase-js';
@@ -58,5 +61,41 @@ export function WorkDetail({lesson:original,data,client,user,onDone,onDeleted,op
  {canCancel&&!cancelOpen&&<button className="btn danger" disabled={busy} onClick={()=>{setCancelReason('');setCancelOpen(true);}}>Hủy lịch</button>}
  {canCancel&&cancelOpen&&<div className="repeat-box"><Field label="Lý do hủy *"><textarea required maxLength={2000} disabled={busy} value={cancelReason} onChange={e=>setCancelReason(e.target.value)}/></Field><div className="row"><button type="button" className="btn" disabled={busy} onClick={()=>setCancelOpen(false)}>Không hủy</button><button type="button" className="btn danger" disabled={busy||!cancelReason.trim()} onClick={()=>{if(confirm('Hủy lịch này? Lịch sẽ không được tính giờ làm.'))void runAction('cancel',cancelReason.trim());}}>Xác nhận hủy</button></div></div>}
  {client&&user?.role==='employee'&&<EmployeeWorkDelete lesson={lesson} lessons={data.lessons} client={client} user={user} disabled={busy} onDeleted={onDeleted||onDone}/>}
- {error&&<p className="error" role="alert">{error}</p>}{!hideOtherNote&&lesson.work_kind==='report'&&<section className="work-final-note"><h3>Ghi chú</h3><RichText text={lesson.note} doc={lesson.formats?.note} empty="Chưa có ghi chú"/></section>}</section>;
+ {error&&<p className="error" role="alert">{error}</p>}{!hideOtherNote&&lesson.work_kind==='report'&&<OtherWorkNote key={lesson.id} lesson={lesson} client={client} canEdit={user?.role==='employee'&&lesson.created_by===user.id&&lesson.status!=='cancelled'} reload={onDone}/>}</section>;
+}
+
+function OtherWorkNote({lesson,client,canEdit,reload}:{lesson:Lesson;client:SupabaseClient|null;canEdit:boolean;reload:()=>Promise<void>}){
+ const [draft,setDraft]=useState<{note:string;doc?:RichDocument;version:number}|null>(null);
+ const [saving,setSaving]=useState(false),[error,setError]=useState('');
+ const {mark,clear}=useUnsaved();
+ const stale=draft!==null&&draft.version!==lesson.version;
+ function closeEditor(){
+  setDraft(null);
+  setError('');
+  clear();
+ }
+ async function save(){
+  if(!client||!canEdit||!draft||stale)return;
+  setSaving(true);
+  setError('');
+  try{
+   await saveEmployee(client,'lessons',{id:lesson.id,version:draft.version,note:draft.note,formats:draft.doc?{note:draft.doc}:{}});
+  }catch(e){
+   const failure=e as {message?:string;code?:string};
+   setError(failure.message||'Không lưu được ghi chú.');
+   if(failure.code==='40001'||failure.code==='42501')await reload().catch(()=>{});
+   setSaving(false);
+   return;
+  }
+  closeEditor();
+  try{await reload();}catch{setError('Đã lưu ghi chú. Mở lại lịch để xem bản mới.');}
+  finally{setSaving(false);}
+ }
+ return <section className="work-final-note"><h3>Ghi chú</h3>
+  {draft&&canEdit?<><RichEditor label="Ghi chú" value={draft.note} doc={draft.doc} disabled={saving} onChange={(note,doc)=>{mark();setDraft({...draft,note,doc});}}/>
+   {stale&&<div className="notice"><p>Lịch đã thay đổi. Đối chiếu ghi chú hiện tại trước khi sửa lại.</p><RichText text={lesson.note} doc={lesson.formats?.note} empty="Chưa có ghi chú"/></div>}
+   <div className="row"><button type="button" className="btn" disabled={saving} onClick={closeEditor}>Đóng chỉnh sửa</button><button type="button" className="btn primary" disabled={saving||stale} onClick={()=>void save()}>Lưu ghi chú</button></div>
+  </>:<><RichText text={lesson.note} doc={lesson.formats?.note} empty="Chưa có ghi chú"/>{canEdit&&client&&<button type="button" className="btn" disabled={saving} onClick={()=>{setError('');setDraft({note:lesson.note,doc:lesson.formats?.note,version:lesson.version});}}>Chỉnh sửa ghi chú</button>}</>}
+  {error&&<p className="error" role="alert">{error}</p>}
+ </section>;
 }

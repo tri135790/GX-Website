@@ -1,8 +1,8 @@
-import { participantIds,timeText } from './domain.ts';
+import { isBmTherapy,participantIds,timeText } from './domain.ts';
 import {workColors,type Lesson} from './types.ts';
 
 export function calendarLessonColor(lesson:Lesson){
- if(lesson.work_kind==='therapy'&&lesson.bm)return '#fcf5e6';
+ if(isBmTherapy(lesson))return '#fcf5e6';
  return workColors[lesson.work_kind||'legacy'];
 }
 
@@ -37,7 +37,8 @@ export function calendarTitle(lesson: Lesson, names: CalendarNames, fallback: st
 export function calendarCardText(lesson:Lesson,names:CalendarNames,fallback:string){
  const people=participantIds(lesson).map(id=>names.employees.get(id)||'Nhân sự').join(', ');
  if(lesson.work_kind==='leave')return {heading:people,time:''};
- const heading=lesson.work_kind==='meeting'?people:`${calendarTitle(lesson,names,fallback)} - ${names.employees.get(lesson.employee_id)||'Nhân sự'}`;
+ const person=isBmTherapy(lesson)?'Ba Mẹ':names.employees.get(lesson.employee_id)||'Nhân sự';
+ const heading=lesson.work_kind==='meeting'?people:`${calendarTitle(lesson,names,fallback)} - ${person}`;
  return {heading,time:lesson.all_day?'Cả ngày':`${timeText(lesson.starts_at)}–${timeText(lesson.ends_at)}`};
 }
 export function calendarPreviewReportStatus(lesson:Lesson){
