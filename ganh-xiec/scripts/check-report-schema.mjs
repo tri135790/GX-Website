@@ -6,9 +6,9 @@ export async function checkReportSchema(url,key,fetcher=fetch){
  const response=await fetcher(`${url.replace(/\/$/,'')}/rest/v1/rpc/report_schema_version`,{
   method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(15000),
  });
- if(!response.ok)throw Error('Apply migration 024_bm_reports_and_other_notes.sql before deploying this frontend.');
+ if(!response.ok)throw Error('Apply migration 025_admin_delete_other_work.sql before deploying this frontend.');
  const version=await response.json();
- if(typeof version!=='number'||version<24)throw Error('Apply migration 024_bm_reports_and_other_notes.sql before deploying this frontend.');
+ if(typeof version!=='number'||version<25)throw Error('Apply migration 025_admin_delete_other_work.sql before deploying this frontend.');
  return version;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){

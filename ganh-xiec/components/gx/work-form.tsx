@@ -7,7 +7,7 @@ import { workDeleteSnapshot, type DeleteScope, type DeleteSnapshot } from '@/lib
 import { Check } from 'lucide-react';
 import type { Change } from '@/lib/gx/client';
 import { type Data, type Lesson, type WorkKind, workNames } from '@/lib/gx/types';
-import { addDays, localDate, effectiveLesson,minutes, timeText, dateText, overlaps, validateLesson } from '@/lib/gx/domain';
+import { addDays, localDate, effectiveLesson,hours,minutes, timeText, dateText, overlaps, validateLesson } from '@/lib/gx/domain';
 import { Field, uid, change, inputTime } from './shared';
 
 export function WorkForm({record,data,save,busy,employeeId,staffMode=false,onDelete}:{onDelete?:(anchor:Lesson,scope:DeleteScope,snapshot:DeleteSnapshot)=>Promise<void>;record?:Partial<Lesson>;data:Data;save:(changes:Change[])=>Promise<void>;busy:boolean;employeeId?:string;staffMode?:boolean}){
@@ -20,11 +20,18 @@ export function WorkForm({record,data,save,busy,employeeId,staffMode=false,onDel
  const anchor=data.lessons.find(l=>l.id===record?.id);
  const preview=anchor?workDeleteSnapshot(data.lessons,anchor,deleteScope):[];
  const deleteCount=preview.filter(l=>l.deletable).length;
+ const deletableIds=new Set(preview.filter(l=>l.deletable).map(l=>l.id));
+ const removedOther=data.lessons.filter(l=>deletableIds.has(l.id)).map(l=>effectiveLesson(l));
+ const removedOtherMinutes=removedOther.reduce((total,l)=>total+l.actual_minutes,0);
+ const removedOtherCompleted=removedOther.filter(l=>l.status==='completed').length;
  async function remove(){if(!anchor||!onDelete)return;setError('');try{
   const snapshot=workDeleteSnapshot(data.lessons,anchor,deleteScope);
   const count=snapshot.filter(l=>l.deletable).length;
   if(!count)throw Error('Không có lịch đủ điều kiện xóa. Lịch đã hoàn thành hoặc đã tính giờ được giữ lại.');
-  if(!confirm(`Xóa ${count} lịch, giữ lại ${snapshot.length-count} lịch đã hoàn thành hoặc đã tính giờ? Thao tác này không thể hoàn tác. Các thay đổi chưa lưu sẽ bị bỏ qua.`))return;
+  const message=anchor.work_kind==='report'
+   ?`Xóa ${count} lịch “Khác”, trong đó ${removedOtherCompleted} lịch đã hoàn thành. Tổng giờ nhân sự sẽ giảm ${hours(removedOtherMinutes)} giờ. Ghi chú lịch bị xóa cùng lịch. Thao tác này không thể hoàn tác. Các thay đổi chưa lưu sẽ bị bỏ qua.`
+   :`Xóa ${count} lịch, giữ lại ${snapshot.length-count} lịch đã hoàn thành hoặc đã tính giờ? Thao tác này không thể hoàn tác. Các thay đổi chưa lưu sẽ bị bỏ qua.`;
+  if(!confirm(message))return;
   await onDelete(anchor,deleteScope,snapshot);
  }catch(e:any){setError(e.message||'Không xóa được lịch.');}}
  const kind=f.work_kind||'legacy', teaching=['legacy','therapy','consultation','consultation_therapy'].includes(kind);
@@ -71,7 +78,7 @@ export function WorkForm({record,data,save,busy,employeeId,staffMode=false,onDel
   {(kind==='report'||record?.id)&&<Field label="Ghi chú"><RichEditor label="Ghi chú" value={f.note} doc={f.formats?.note} onChange={(note,doc)=>setF({...f,note,formats:{...f.formats,note:doc}})} disabled={busy}/></Field>}
   {record?.id&&!employeeId&&kind!=='leave'&&kind!=='meeting'&&kind!=='report'&&!roleReportsEnabled(f)&&<><Field label="Báo cáo công việc"><RichEditor label="Báo cáo công việc" value={f.report_content||''} doc={f.formats?.report_content} disabled={busy} onChange={(text,doc)=>setF({...f,report_content:text,report_status:'draft',formats:{...f.formats,report_content:doc}})}/></Field><Field label="Trạng thái báo cáo"><select value={f.report_status||'draft'} onChange={e=>set('report_status',e.target.value)}><option value="draft">Lưu nháp</option><option value="submitted">Nộp báo cáo</option></select></Field></>}
   {(f.status==='cancelled'||(f.status==='completed'&&f.actual_minutes>0&&f.actual_minutes!==minutes(f)))&&<Field label="Lý do hủy / điều chỉnh giờ"><input required placeholder="Ví dụ: Học sinh vắng" value={f.reason} onChange={e=>set('reason',e.target.value)}/></Field>}
-  {anchor&&onDelete&&!employeeId&&<section className="repeat-box"><h3>Xóa lịch</h3>{anchor.series_id&&<Field label="Phạm vi xóa"><select disabled={busy} value={deleteScope} onChange={e=>setDeleteScope(e.target.value as DeleteScope)}><option value="one">Chỉ lịch này</option><option value="future">Lịch này và các lịch tiếp theo trong chuỗi</option></select></Field>}<p>{deleteCount} lịch sẽ xóa · {preview.length-deleteCount} lịch đã hoàn thành hoặc đã tính giờ được giữ lại.</p><button type="button" className="btn danger" disabled={busy||!deleteCount} onClick={remove}>Xóa lịch</button></section>}
+  {anchor&&onDelete&&!employeeId&&<section className="repeat-box"><h3>Xóa lịch</h3>{anchor.series_id&&<Field label="Phạm vi xóa"><select disabled={busy} value={deleteScope} onChange={e=>setDeleteScope(e.target.value as DeleteScope)}><option value="one">Chỉ lịch này</option><option value="future">Lịch này và các lịch tiếp theo trong chuỗi</option></select></Field>}{anchor.work_kind==='report'?<p>{deleteCount} lịch “Khác” sẽ xóa · {removedOtherCompleted} lịch đã hoàn thành · Tổng giờ giảm {hours(removedOtherMinutes)} giờ.</p>:<p>{deleteCount} lịch sẽ xóa · {preview.length-deleteCount} lịch đã hoàn thành hoặc đã tính giờ được giữ lại.</p>}<button type="button" className="btn danger" disabled={busy||!deleteCount} onClick={remove}>Xóa lịch</button></section>}
   <div className="form-footer"><small>UTC+7 · Giờ Khác tự tính khi kết thúc; các loại khác tính sau khi hoàn thành; Lịch nhiều người tính giờ cho từng người tham gia; báo cáo theo vai trò.</small><button disabled={busy} className="btn primary">{busy?'Đang lưu…':'Lưu giờ làm'}<Check size={16}/></button></div>
  </form>;
 }
