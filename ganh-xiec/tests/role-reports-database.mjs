@@ -500,6 +500,54 @@ await login(admin);
 await save([change('lessons',{...(await lessonRow(cancelled.id)),note:'Quản trị chỉnh sửa'})]);
 assert.equal((await lessonRow(cancelled.id)).note,'Quản trị chỉnh sửa');
 console.log('PASS 024: shared BM reports, parent scope and version checks, creator-only Other notes and unchanged work hours');
+await db.exec('reset role');
+await db.exec(await readFile(new URL('025_admin_completed_work.sql',dir),'utf8'));
+await login(admin);
+{
+ const completed=task('2021-05-01',{student_id:student,work_kind:'therapy',mode:'offline',location_id:room,status:'completed',actual_minutes:60,series_id:id()});
+ const other=task('2021-05-08',{series_id:completed.record.series_id});
+ await save([completed,other]);
+ const lid=completed.record.id;
+ await login(staff);
+ await put(lid,'therapy',employee,0,'submit',{content:'Báo cáo trước khi đổi người'});
+ const remove=(l,minutes,scope='one')=>db.query('select public.delete_work($1,$2,$3::jsonb)',[l.id,scope,JSON.stringify([{id:l.id,version:l.version,deletable:true,minutes}])]);
+ const initial=await lessonRow(lid);
+ await assert.rejects(()=>remove(initial,60),denied);
+ await login(admin);
+ const auto=await lessonRow(other.record.id);
+ await assert.rejects(()=>save([change('lessons',initial),change('lessons',auto)]),/từng lịch/);
+ await assert.rejects(()=>remove(auto,60,'future'),/từng lịch/);
+ await save([change('lessons',{...initial,employee_id:otherEmployee,ends_at:'2021-05-01T11:00:00+07:00'})]);
+ const updated=await lessonRow(lid);
+ assert.equal(updated.actual_minutes,180);
+ const moved=(await load(lid)).therapy[0];
+ assert.equal(moved.employee_id,otherEmployee);
+ assert.equal(moved.report.submitted_by,staff);
+ assert.equal(moved.report.content,'Báo cáo trước khi đổi người');
+ await assert.rejects(()=>remove(initial,60),conflict);
+ await assert.rejects(()=>remove(updated,60),conflict);
+ await remove(updated,180);
+ assert.equal((await db.query('select id from public.lesson_work_reports where lesson_id=$1',[lid])).rows.length,0);
+ assert.equal((await lessonRow(auto.id)).version,auto.version);
+ await remove(auto,60);
+ const group=task('2021-05-15',{student_id:student,work_kind:'consultation_therapy',mode:'offline',location_id:room,
+  status:'completed',actual_minutes:60,support_employee_ids:[otherEmployee],participant_roles:{[employee]:'therapy',[otherEmployee]:'consultation'}});
+ await save([group]);
+ const gid=group.record.id;
+ await put(gid,'consultation',null,0,'submit',{general:'Tư vấn chung'});
+ await put(gid,'therapy',employee,0,'submit',{content:'Trị liệu riêng'});
+ await save([change('lessons',{...(await lessonRow(gid)),participant_roles:{[employee]:'consultation',[otherEmployee]:'therapy'}})]);
+ const reports=await load(gid);
+ assert.equal(reports.therapy[0].employee_id,otherEmployee);
+ assert.equal(reports.therapy[0].report.content,'Trị liệu riêng');
+ assert.equal(reports.consultation.general,'Tư vấn chung');
+ await remove(await lessonRow(gid),60);
+ for(const table of ['lesson_work_reports','consultation_reports']){
+  assert.equal((await db.query(`select id from public.${table} where lesson_id=$1`,[gid])).rows.length,0);
+ }
+ assert.equal((await db.query('select id from public.lessons where id in ($1,$2)',[lid,auto.id])).rows.length,0);
+}
+console.log('PASS 025: completed work, author preservation, actual minutes, stale confirmations, series and permissions');
 await db.close();
 // Also validate the complete migration chain against an empty database.
 const fresh=new PGlite({extensions:{btree_gist}});
@@ -507,7 +555,7 @@ await fresh.exec(`create role anon;create role authenticated;create schema auth;
 create function auth.uid() returns uuid language sql as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
 create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,last_sign_in_at timestamptz,raw_user_meta_data jsonb default '{}'::jsonb);`);
 for(const file of (await readdir(dir)).filter(f=>f.endsWith('.sql')).sort())await fresh.exec(await readFile(new URL(file,dir),'utf8'));
-console.log('PASS migrations 001–024 on empty database');await fresh.close();
+console.log('PASS migrations 001–025 on empty database');await fresh.close();
 const withoutOldRpc=new PGlite({extensions:{btree_gist}});
 await withoutOldRpc.exec(`create role anon;create role authenticated;create schema auth;grant usage on schema auth to authenticated,anon;
 create function auth.uid() returns uuid language sql as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;

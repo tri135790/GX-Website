@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {workDeleteSnapshot,canDeleteWork} from '../lib/gx/work-deletion.ts';
+import {workDeleteSnapshot,canDeleteInSeries} from '../lib/gx/work-deletion.ts';
 import type {Lesson} from '../lib/gx/types.ts';
 test('meeting series deletion spans technical owners and preserves completed work',()=>{
  const anchor={id:'a',version:1,work_kind:'meeting',series_id:'series',employee_id:'e1',starts_at:'2026-11-02T08:00:00+07:00',status:'scheduled',actual_minutes:0} as Lesson;
@@ -21,5 +21,15 @@ test('staff deletion uses immutable creator identity and permits completed own w
  const before={...own,id:'before',starts_at:'2027-01-01T08:00:00+07:00'};
  assert.deepEqual(employeeWorkDeleteSnapshot([own,next,before],own,'future',staff),[{id:'next',version:1,deletable:false},{id:'own',version:1,deletable:true}]);
  assert.deepEqual(employeeWorkDeleteSnapshot([own,next,before],own,'one',staff),[{id:'own',version:1,deletable:true}]);
- assert.equal(canDeleteWork(own),false);
+ assert.equal(canDeleteInSeries(own),false);
+});
+
+test('single admin deletion includes the minutes being confirmed, including automatically completed Other work',()=>{
+ const other={id:'x',version:2,work_kind:'report',employee_id:'a',status:'scheduled',actual_minutes:0,starts_at:'2026-01-01T08:00:00Z',ends_at:'2026-01-01T09:00:00Z',series_id:'s'} as Lesson;
+ const end=Date.parse(other.ends_at);
+ assert.deepEqual(workDeleteSnapshot([other],other,'one',end-1),[{id:'x',version:2,deletable:true}]);
+ assert.deepEqual(workDeleteSnapshot([other],other,'one',end),[{id:'x',version:2,deletable:true,minutes:60}]);
+ assert.equal(workDeleteSnapshot([other],other,'future',end)[0].deletable,false);
+ const done={...other,status:'completed',actual_minutes:90} as Lesson;
+ assert.deepEqual(workDeleteSnapshot([done],done,'one'),[{id:'x',version:2,deletable:true,minutes:90}]);
 });
