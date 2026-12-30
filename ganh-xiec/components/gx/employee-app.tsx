@@ -1,3 +1,4 @@
+import {watchVisible} from '@/lib/gx/visible-refresh';
 import {LazyLesson} from './lazy-lesson';
 import {useLessonClock} from '@/lib/gx/use-lesson-clock';
 import {refreshGate} from '@/lib/gx/refresh-gate';
@@ -46,8 +47,8 @@ export function EmployeeApp({client,user}:{client:SupabaseClient;user:Profile}){
             setError(e.message||'Không tải được dữ liệu.');
             throw e;
         }finally{if(seq===sequence.current)setLoading(false);}
-    },[client,range.start,range.end,user.employee_id]);
-    useEffect(()=>{void refresh().catch(()=>{});const focus=()=>void refresh().catch(()=>{});const visible=()=>{if(document.visibilityState==='visible')focus();};window.addEventListener('focus',focus);document.addEventListener('visibilitychange',visible);const timer=setInterval(focus,30000);return()=>{++sequence.current;refreshGate.remove(refresh);clearInterval(timer);window.removeEventListener('focus',focus);document.removeEventListener('visibilitychange',visible);};},[refresh]);
+    },[client,range.start,range.end,user.employee_id,user.id,user.role]);
+    useEffect(()=>{const stop=watchVisible(refresh);return()=>{++sequence.current;refreshGate.remove(refresh);stop();};},[refresh]);
     const onRange=useCallback((start:string,end:string)=>setRange(r=>r.start===start&&r.end===end?r:{start,end}),[]);
     useLessonClock(workspace.lessons);
     const fullData={...calendarData(workspace,rows),students:workspace.students,lessons:workspace.lessons};

@@ -548,6 +548,14 @@ await login(admin);
  assert.equal((await db.query('select id from public.lessons where id in ($1,$2)',[lid,auto.id])).rows.length,0);
 }
 console.log('PASS 025: completed work, author preservation, actual minutes, stale confirmations, series and permissions');
+await db.exec('reset role');
+const conflictsSql=await readFile(new URL('026_version_conflicts.sql',dir),'utf8');
+await db.exec(conflictsSql);
+await db.exec(conflictsSql);
+assert.equal((await db.query("select count(*)::int n from pg_proc where pronamespace='public'::regnamespace and prosrc like '%40001%'")).rows[0].n,0);
+await login(staff);
+await assert.rejects(()=>db.query("select public.update_my_work($1,-1,'complete','')",[lesson]),e=>e.code==='PT409');
+console.log('PASS 026: stale work returns PT409');
 await db.close();
 // Also validate the complete migration chain against an empty database.
 const fresh=new PGlite({extensions:{btree_gist}});
@@ -555,7 +563,7 @@ await fresh.exec(`create role anon;create role authenticated;create schema auth;
 create function auth.uid() returns uuid language sql as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
 create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,last_sign_in_at timestamptz,raw_user_meta_data jsonb default '{}'::jsonb);`);
 for(const file of (await readdir(dir)).filter(f=>f.endsWith('.sql')).sort())await fresh.exec(await readFile(new URL(file,dir),'utf8'));
-console.log('PASS migrations 001–025 on empty database');await fresh.close();
+console.log('PASS migrations 001–026 on empty database');await fresh.close();
 const withoutOldRpc=new PGlite({extensions:{btree_gist}});
 await withoutOldRpc.exec(`create role anon;create role authenticated;create schema auth;grant usage on schema auth to authenticated,anon;
 create function auth.uid() returns uuid language sql as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;

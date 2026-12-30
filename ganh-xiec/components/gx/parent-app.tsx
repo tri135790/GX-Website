@@ -1,3 +1,4 @@
+import {watchVisible} from '@/lib/gx/visible-refresh';
 import { StudentProfile } from './student-profile';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -17,7 +18,7 @@ export function ParentApp({client,user}:{client:SupabaseClient;user:Profile}){
   setLoading(false);if(failure){setData(empty);setStudentId('');setLessonId(null);setError(failure.message);return;}
   setData(next);setError('');setStudentId(id=>next.students.some((s:any)=>s.id===id)?id:next.students[0]?.id||'');setLessonId(id=>next.lessons.some((l:any)=>l.id===id)?id:null);
  },[client]);
- useEffect(()=>{const reload=()=>void refresh();reload();window.addEventListener('focus',reload);const timer=setInterval(reload,30000);return()=>{++seq.current;clearInterval(timer);window.removeEventListener('focus',reload);};},[refresh]);
+ useEffect(()=>{const stop=watchVisible(refresh);return()=>{++seq.current;stop();};},[refresh]);
  const student=data.students.find(s=>s.id===studentId),lessons=data.lessons.filter(l=>l.student_id===studentId);
  const calendarData:Data={...emptyData,students:student?[{...student,version:0,birth_date:'',start_date:'',notes:''}]:[],employees:data.employees.map(e=>({...e,version:0,email:'',phone:'',specialty:'',active:true})),lessons:lessons.map(l=>({...l,version:0,reason:'',note:'',content:'',series_id:null}))};
  const lesson=calendarData.lessons.find(l=>l.id===lessonId);

@@ -1,3 +1,4 @@
+import {watchVisible} from '@/lib/gx/visible-refresh';
 import {RichText,RichEditor} from './rich-text';
 import type {RichFormats} from '@/lib/gx/rich-text';
 import {refreshGate} from '@/lib/gx/refresh-gate';
@@ -29,8 +30,8 @@ export function StudentProfile({client,studentId,user,demoData,initialTab='info'
   if(seq!==sequence.current)return;if(refreshGate.blocked||generation!==refreshGate.generation){refreshGate.defer(reload);if(!refreshGate.blocked)void reload();return;}setLoading(false);
   if(failure){if(status!==0&&status<500){setData(null);setDetail(null);}setError(failure.code==='PGRST202'?'Hồ sơ chưa sẵn sàng. Cần áp dụng migration 011 trước khi sử dụng.':failure.message);return;}
   setData(next);setError('');setDetail(old=>old?next.lessons.find((l:Lesson)=>l.id===old.id)||null:null);
- },[client,studentId,demoData]);
- useEffect(()=>{setData(null);setLoading(true);setDetail(null);const load=()=>void reload();const visible=()=>{if(document.visibilityState==='visible')load();};load();document.addEventListener('visibilitychange',visible);window.addEventListener('focus',load);window.addEventListener('gx-reports-changed',load);const timer=setInterval(load,30000);return()=>{++sequence.current;refreshGate.remove(reload);document.removeEventListener('visibilitychange',visible);window.removeEventListener('focus',load);window.removeEventListener('gx-reports-changed',load);clearInterval(timer);};},[reload]);
+ },[client,studentId,demoData,user?.id,user?.role,user?.employee_id]);
+ useEffect(()=>{setData(null);setLoading(true);setDetail(null);const stop=watchVisible(reload,true);return()=>{++sequence.current;refreshGate.remove(reload);stop();};},[reload]);
  if(error&&!data)return <div className="error" role="alert">{error}<button className="btn" onClick={()=>void reload()}>Tải lại</button></div>;
  if(loading||!data)return <p role="status">Đang tải hồ sơ…</p>;
  const errorBanner=error&&<div className="error" role="alert">{error}<button className="btn" onClick={()=>void reload()}>Tải lại</button></div>;

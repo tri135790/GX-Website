@@ -1,10 +1,11 @@
+import {updateWork} from '@/lib/gx/work-recovery';
 import {useLessonClock} from '@/lib/gx/use-lesson-clock';
 import {RichEditor,RichText} from './rich-text';
 import {useUnsaved} from '@/lib/gx/use-unsaved';
 import type {RichDocument} from '@/lib/gx/rich-text';
 import {saveEmployee} from '@/lib/gx/employee-client';
 import {EmployeeWorkDelete} from './employee-work-delete';
-import {useCallback,useEffect,useState} from 'react';
+import {useCallback,useEffect,useState,useRef} from 'react';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {Data,Lesson,Profile} from '@/lib/gx/types';
 import {statusNames} from '@/lib/gx/types';
@@ -42,17 +43,17 @@ export function WorkDetail({lesson:original,data,client,user,onDone,onDeleted,op
  },[client,lesson.id,multiCompletion]);
  const canComplete=roleReportsEnabled(lesson)&&!!client&&assigned&&lesson.status==='scheduled';
  const canCancel=user?.role==='employee'&&!!client&&assigned&&lesson.status==='scheduled'&&['consultation','therapy','consultation_therapy'].includes(lesson.work_kind||'')&&participants.length===1;
+ const writing=useRef(false);
  async function runAction(action:'complete'|'cancel',content=''){
   if(!client)return;
-  setBusy(true);setError('');
+  if(writing.current)return;writing.current=true;setBusy(true);setError('');
   try{
-   const {error:failure}=await client.rpc('update_my_work',{p_id:lesson.id,p_version:lesson.version,p_action:action,p_content:content});
-   if(failure)throw failure;
+   await updateWork(client,{p_id:lesson.id,p_version:lesson.version,p_action:action,p_content:content},multiCompletion&&user?.role!=='admin'?user?.employee_id:null);
    await onDone();
    if(multiCompletion)await loadCompletionStatus();
    setCancelOpen(false);
   }catch(e){setError(e instanceof Error?e.message:(e as {message?:string})?.message||'Không cập nhật được lịch.');}
-  finally{setBusy(false);}
+  finally{writing.current=false;setBusy(false);}
  }
  return <section><p>{lesson.student_id&&<button className="btn" onClick={()=>openStudent(lesson.student_id)}>{data.students.find(s=>s.id===lesson.student_id)?.name||'Hồ sơ học sinh'}</button>}</p><p>{dateText(lesson.starts_at)} · {timeText(lesson.starts_at)}–{timeText(lesson.ends_at)}</p><p>{lesson.location} · {statusNames[lesson.status]}</p><p>Tư vấn viên: {participantIds(lesson).filter(id=>lesson.work_kind==='consultation'||lesson.participant_roles?.[id]==='consultation').map(id=>data.employees.find(e=>e.id===id)?.name||'Nhân sự').join(', ')||'—'}</p><p>Người tham gia: {participants.map(id=>data.employees.find(e=>e.id===id)?.name||'Nhân sự').join(', ')}</p>{/^https?:\/\//i.test(lesson.meeting_url||'')&&<a href={lesson.meeting_url} target="_blank" rel="noopener noreferrer">Mở lớp học</a>}<p className="employee-note">{lesson.content}</p>{lesson.work_kind!=='report'&&<RichText text={lesson.note} doc={lesson.formats?.note}/>}
  {lesson.work_kind==='report'?null:roleReportsEnabled(lesson)?<WorkReport lesson={lesson} client={client} employees={data.employees} onDone={onDone}/>:client&&own&&lesson.status!=='cancelled'&&lesson.work_kind!=='leave'&&lesson.work_kind!=='meeting'?<LegacyWorkReport lesson={lesson} client={client} onDone={onDone}/>:<RichText text={lesson.report_content} doc={lesson.formats?.report_content}/>}
@@ -83,7 +84,7 @@ function OtherWorkNote({lesson,client,canEdit,reload}:{lesson:Lesson;client:Supa
   }catch(e){
    const failure=e as {message?:string;code?:string};
    setError(failure.message||'Không lưu được ghi chú.');
-   if(failure.code==='40001'||failure.code==='42501')await reload().catch(()=>{});
+   if(failure.code==='PT409'||failure.code==='40001'||failure.code==='42501')await reload().catch(()=>{});
    setSaving(false);
    return;
   }

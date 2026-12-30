@@ -1,3 +1,4 @@
+import {watchVisible} from '@/lib/gx/visible-refresh';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Weekly } from '@/lib/gx/types';
@@ -23,7 +24,7 @@ export function FamilyWeekly({client,studentId,week,setWeek,userId,staff=false,s
   if(failure){setData(empty);setEditing(false);setError(failure.code==='PGRST202'?'Chưa tải được tiến trình tuần vì hệ thống chưa cập nhật đầy đủ. Vui lòng liên hệ quản trị viên và thử lại sau.':failure.message);if(failure.code==='42501')denied.current?.();throw failure;}
   setData(next);setError('');if(!next.active)setEditing(false);
  },[client,studentId]);
- useEffect(()=>{setData(empty);setLoading(true);setEditing(false);const reload=()=>void load().catch(()=>{});reload();window.addEventListener('focus',reload);const timer=setInterval(reload,30000);return()=>{++seq.current;clearInterval(timer);window.removeEventListener('focus',reload);};},[load]);
+ useEffect(()=>{setData(empty);setLoading(true);setEditing(false);const stop=watchVisible(load);return()=>{++seq.current;stop();};},[load]);
  const report=data.reports.find(r=>r.week_start===week),mine=data.updates.find(u=>u.week_start===week&&u.author_id===userId);
  const fields=staff?reportFields:updateFields;
  const record=staff?report:mine;
